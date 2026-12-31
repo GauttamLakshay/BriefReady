@@ -1,0 +1,812 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BriefReady | Optional analysis",
+    "version": "1.0.0",
+    "description": "Planning contract. Same origin, HTTPS in deployment, no account. Local review needs no HTTP. No persistence. Send only a confirmed masked preview. Never put the client request in a URL."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/review": {
+      "post": {
+        "operationId": "suggestReview",
+        "summary": "Suggest labels and evidence IDs for one masked request",
+        "description": "Limit 40,960 encoded body bytes and 6,000 Unicode code points total across masked text. Sequential unique S IDs. headingId must resolve to an earlier heading or null. Unique decision keys. Each returned ID must exist in this request. Reject duplicate or unknown IDs, unsafe assertions and partial output. Echo version, requestId and revision from the validated envelope. Errors carry no input text. Always Cache-Control no-store. App budget 8 seconds, at most one model invocation per accepted POST.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              },
+              "example": {
+                "version": 1,
+                "requestId": "demo_r1_001",
+                "revision": 1,
+                "consent": true,
+                "clauses": [
+                  {
+                    "id": "S1",
+                    "headingId": null,
+                    "text": "I need a bakery website where people can order online."
+                  },
+                  {
+                    "id": "S2",
+                    "headingId": null,
+                    "text": "Can we launch soon?"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validated proposals only. The client resolves exact quotes by ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "version": 1,
+                  "requestId": "demo_r1_001",
+                  "revision": 1,
+                  "suggestions": [
+                    {
+                      "key": "website",
+                      "label": "Build the bakery website.",
+                      "status": "Confirmed",
+                      "role": "task",
+                      "sourceIds": [
+                        "S1"
+                      ],
+                      "flags": [],
+                      "question": null
+                    },
+                    {
+                      "key": "ordering",
+                      "label": "Accept orders online.",
+                      "status": "Confirmed",
+                      "role": "task",
+                      "sourceIds": [
+                        "S1"
+                      ],
+                      "flags": [],
+                      "question": null
+                    },
+                    {
+                      "key": "deadline",
+                      "label": "Launch date",
+                      "status": "Unclear",
+                      "role": "open",
+                      "sourceIds": [
+                        "S2"
+                      ],
+                      "flags": [
+                        "vague"
+                      ],
+                      "question": "Which date should the site go live?"
+                    },
+                    {
+                      "key": "payment",
+                      "label": "Payment method",
+                      "status": "Missing",
+                      "role": "open",
+                      "sourceIds": [],
+                      "flags": [],
+                      "question": "Should customers pay online, at pickup or both?"
+                    },
+                    {
+                      "key": "fulfilment",
+                      "label": "Fulfilment",
+                      "status": "Missing",
+                      "role": "open",
+                      "sourceIds": [],
+                      "flags": [],
+                      "question": "Will you offer pickup, delivery or both?"
+                    },
+                    {
+                      "key": "content.owner",
+                      "label": "Menu content",
+                      "status": "Missing",
+                      "role": "open",
+                      "sourceIds": [],
+                      "flags": [],
+                      "question": "Who will supply the menu and photos?"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid shape, blank text, duplicate clause ID, bad heading or unsupported version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "BAD_REQUEST"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "BAD_REQUEST"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Consent missing or false, or browser Origin mismatch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "FORBIDDEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "FORBIDDEN"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Use POST only. Set Allow to POST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "METHOD"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "METHOD"
+                }
+              }
+            },
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "const": "POST"
+                },
+                "description": "Accepted method."
+              },
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Limit exceeded. Stay local.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "TOO_LARGE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "TOO_LARGE"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Only application/json is accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "MEDIA_TYPE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "MEDIA_TYPE"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Back off. Remain local. No automatic retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "RATE_LIMIT"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "RATE_LIMIT"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Malformed, duplicate or unsupported suggestion, invalid evidence or unknown ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "INVALID_MODEL"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "INVALID_MODEL"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Binding, quota or provider unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "UNAVAILABLE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "UNAVAILABLE"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Provider time budget exhausted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Failure"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "TIMEOUT"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "version": 1,
+                  "code": "TIMEOUT"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "No caching of client analysis.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Review-Client",
+            "in": "header",
+            "required": false,
+            "description": "Optional transient per-tab rate-limit hint. Not authentication. Never include personal data.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MaskedClause": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "headingId",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^S[1-9][0-9]{0,3}$"
+          },
+          "headingId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^S[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "pattern": "\\S",
+            "minLength": 1,
+            "maxLength": 6000
+          }
+        }
+      },
+      "Request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "requestId",
+          "revision",
+          "consent",
+          "clauses"
+        ],
+        "properties": {
+          "version": {
+            "const": 1
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,64}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "consent": {
+            "const": true
+          },
+          "clauses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaskedClause"
+            },
+            "minItems": 1,
+            "maxItems": 80
+          }
+        }
+      },
+      "Suggestion": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label",
+              "status",
+              "role",
+              "sourceIds",
+              "flags",
+              "question"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+                "description": "Stable semantic key within one review. Use the shared registry before extending it."
+              },
+              "label": {
+                "type": "string",
+                "pattern": "\\S",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "status": {
+                "const": "Confirmed"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "task",
+                  "constraint",
+                  "excluded",
+                  "later"
+                ]
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^S[1-9][0-9]{0,3}$"
+                },
+                "minItems": 1,
+                "maxItems": 12,
+                "uniqueItems": true
+              },
+              "flags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "vague",
+                    "conditional",
+                    "example",
+                    "conflict",
+                    "history",
+                    "preference",
+                    "correction",
+                    "instruction",
+                    "needs_review"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 9,
+                "uniqueItems": true
+              },
+              "question": {
+                "const": null
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label",
+              "status",
+              "role",
+              "sourceIds",
+              "flags",
+              "question"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+                "description": "Stable semantic key within one review. Use the shared registry before extending it."
+              },
+              "label": {
+                "type": "string",
+                "pattern": "\\S",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "status": {
+                "const": "Unclear"
+              },
+              "role": {
+                "const": "open"
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^S[1-9][0-9]{0,3}$"
+                },
+                "minItems": 1,
+                "maxItems": 12,
+                "uniqueItems": true
+              },
+              "flags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "vague",
+                    "conditional",
+                    "example",
+                    "conflict",
+                    "history",
+                    "preference",
+                    "correction",
+                    "instruction",
+                    "needs_review"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 9,
+                "uniqueItems": true
+              },
+              "question": {
+                "type": "string",
+                "pattern": "\\S",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label",
+              "status",
+              "role",
+              "sourceIds",
+              "flags",
+              "question"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+                "description": "Stable semantic key within one review. Use the shared registry before extending it."
+              },
+              "label": {
+                "type": "string",
+                "pattern": "\\S",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "status": {
+                "const": "Missing"
+              },
+              "role": {
+                "const": "open"
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^S[1-9][0-9]{0,3}$"
+                },
+                "minItems": 0,
+                "maxItems": 0
+              },
+              "flags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "vague",
+                    "conditional",
+                    "example",
+                    "conflict",
+                    "history",
+                    "preference",
+                    "correction",
+                    "instruction",
+                    "needs_review"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 9,
+                "uniqueItems": true
+              },
+              "question": {
+                "type": "string",
+                "pattern": "\\S",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            }
+          }
+        ]
+      },
+      "Response": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "requestId",
+          "revision",
+          "suggestions"
+        ],
+        "properties": {
+          "version": {
+            "const": 1
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,64}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "minItems": 0,
+            "maxItems": 40
+          }
+        }
+      },
+      "Failure": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "code"
+        ],
+        "properties": {
+          "version": {
+            "const": 1
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "BAD_REQUEST",
+              "FORBIDDEN",
+              "METHOD",
+              "TOO_LARGE",
+              "MEDIA_TYPE",
+              "RATE_LIMIT",
+              "INVALID_MODEL",
+              "UNAVAILABLE",
+              "TIMEOUT"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

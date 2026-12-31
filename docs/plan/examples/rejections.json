@@ -1,0 +1,595 @@
+[
+  {
+    "case": "Invented evidence",
+    "layer": "membership",
+    "expect": "discard",
+    "candidateResponse": {
+      "version": 1,
+      "requestId": "demo_r1_001",
+      "revision": 1,
+      "suggestions": [
+        {
+          "key": "website",
+          "label": "Build the bakery website.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S99"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "ordering",
+          "label": "Accept orders online.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "deadline",
+          "label": "Launch date",
+          "status": "Unclear",
+          "role": "open",
+          "sourceIds": [
+            "S2"
+          ],
+          "flags": [
+            "vague"
+          ],
+          "question": "Which date should the site go live?"
+        },
+        {
+          "key": "payment",
+          "label": "Payment method",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Should customers pay online, at pickup or both?"
+        },
+        {
+          "key": "fulfilment",
+          "label": "Fulfilment",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Will you offer pickup, delivery or both?"
+        },
+        {
+          "key": "content.owner",
+          "label": "Menu content",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Who will supply the menu and photos?"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Invented quote for Missing",
+    "layer": "schema",
+    "expect": "discard",
+    "candidateResponse": {
+      "version": 1,
+      "requestId": "demo_r1_001",
+      "revision": 1,
+      "suggestions": [
+        {
+          "key": "website",
+          "label": "Build the bakery website.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "ordering",
+          "label": "Accept orders online.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "deadline",
+          "label": "Launch date",
+          "status": "Unclear",
+          "role": "open",
+          "sourceIds": [
+            "S2"
+          ],
+          "flags": [
+            "vague"
+          ],
+          "question": "Which date should the site go live?"
+        },
+        {
+          "key": "payment",
+          "label": "Payment method",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": "Should customers pay online, at pickup or both?"
+        },
+        {
+          "key": "fulfilment",
+          "label": "Fulfilment",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Will you offer pickup, delivery or both?"
+        },
+        {
+          "key": "content.owner",
+          "label": "Menu content",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Who will supply the menu and photos?"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Remote approval",
+    "layer": "schema",
+    "expect": "discard",
+    "candidateResponse": {
+      "version": 1,
+      "requestId": "demo_r1_001",
+      "revision": 1,
+      "suggestions": [
+        {
+          "key": "website",
+          "label": "Build the bakery website.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null,
+          "approved": true
+        },
+        {
+          "key": "ordering",
+          "label": "Accept orders online.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "deadline",
+          "label": "Launch date",
+          "status": "Unclear",
+          "role": "open",
+          "sourceIds": [
+            "S2"
+          ],
+          "flags": [
+            "vague"
+          ],
+          "question": "Which date should the site go live?"
+        },
+        {
+          "key": "payment",
+          "label": "Payment method",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Should customers pay online, at pickup or both?"
+        },
+        {
+          "key": "fulfilment",
+          "label": "Fulfilment",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Will you offer pickup, delivery or both?"
+        },
+        {
+          "key": "content.owner",
+          "label": "Menu content",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Who will supply the menu and photos?"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Empty evidence for Unclear",
+    "layer": "schema",
+    "expect": "discard",
+    "candidateResponse": {
+      "version": 1,
+      "requestId": "demo_r1_001",
+      "revision": 1,
+      "suggestions": [
+        {
+          "key": "website",
+          "label": "Build the bakery website.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "ordering",
+          "label": "Accept orders online.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "deadline",
+          "label": "Launch date",
+          "status": "Unclear",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [
+            "vague"
+          ],
+          "question": "Which date should the site go live?"
+        },
+        {
+          "key": "payment",
+          "label": "Payment method",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Should customers pay online, at pickup or both?"
+        },
+        {
+          "key": "fulfilment",
+          "label": "Fulfilment",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Will you offer pickup, delivery or both?"
+        },
+        {
+          "key": "content.owner",
+          "label": "Menu content",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Who will supply the menu and photos?"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Duplicate key",
+    "layer": "membership",
+    "expect": "discard",
+    "candidateResponse": {
+      "version": 1,
+      "requestId": "demo_r1_001",
+      "revision": 1,
+      "suggestions": [
+        {
+          "key": "website",
+          "label": "Build the bakery website.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "website",
+          "label": "Accept orders online.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "deadline",
+          "label": "Launch date",
+          "status": "Unclear",
+          "role": "open",
+          "sourceIds": [
+            "S2"
+          ],
+          "flags": [
+            "vague"
+          ],
+          "question": "Which date should the site go live?"
+        },
+        {
+          "key": "payment",
+          "label": "Payment method",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Should customers pay online, at pickup or both?"
+        },
+        {
+          "key": "fulfilment",
+          "label": "Fulfilment",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Will you offer pickup, delivery or both?"
+        },
+        {
+          "key": "content.owner",
+          "label": "Menu content",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Who will supply the menu and photos?"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Obsolete request",
+    "layer": "correlation",
+    "expect": "discard",
+    "candidateResponse": {
+      "version": 1,
+      "requestId": "demo_r1_001",
+      "revision": 2,
+      "suggestions": [
+        {
+          "key": "website",
+          "label": "Build the bakery website.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "ordering",
+          "label": "Accept orders online.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "deadline",
+          "label": "Launch date",
+          "status": "Unclear",
+          "role": "open",
+          "sourceIds": [
+            "S2"
+          ],
+          "flags": [
+            "vague"
+          ],
+          "question": "Which date should the site go live?"
+        },
+        {
+          "key": "payment",
+          "label": "Payment method",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Should customers pay online, at pickup or both?"
+        },
+        {
+          "key": "fulfilment",
+          "label": "Fulfilment",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Will you offer pickup, delivery or both?"
+        },
+        {
+          "key": "content.owner",
+          "label": "Menu content",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Who will supply the menu and photos?"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Other request ID",
+    "layer": "correlation",
+    "expect": "discard",
+    "candidateResponse": {
+      "version": 1,
+      "requestId": "different_request",
+      "revision": 1,
+      "suggestions": [
+        {
+          "key": "website",
+          "label": "Build the bakery website.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "ordering",
+          "label": "Accept orders online.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "deadline",
+          "label": "Launch date",
+          "status": "Unclear",
+          "role": "open",
+          "sourceIds": [
+            "S2"
+          ],
+          "flags": [
+            "vague"
+          ],
+          "question": "Which date should the site go live?"
+        },
+        {
+          "key": "payment",
+          "label": "Payment method",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Should customers pay online, at pickup or both?"
+        },
+        {
+          "key": "fulfilment",
+          "label": "Fulfilment",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Will you offer pickup, delivery or both?"
+        },
+        {
+          "key": "content.owner",
+          "label": "Menu content",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Who will supply the menu and photos?"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Missing promoted to task",
+    "layer": "schema",
+    "expect": "discard",
+    "candidateResponse": {
+      "version": 1,
+      "requestId": "demo_r1_001",
+      "revision": 1,
+      "suggestions": [
+        {
+          "key": "website",
+          "label": "Build the bakery website.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "ordering",
+          "label": "Accept orders online.",
+          "status": "Confirmed",
+          "role": "task",
+          "sourceIds": [
+            "S1"
+          ],
+          "flags": [],
+          "question": null
+        },
+        {
+          "key": "deadline",
+          "label": "Launch date",
+          "status": "Unclear",
+          "role": "open",
+          "sourceIds": [
+            "S2"
+          ],
+          "flags": [
+            "vague"
+          ],
+          "question": "Which date should the site go live?"
+        },
+        {
+          "key": "payment",
+          "label": "Payment method",
+          "status": "Missing",
+          "role": "task",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Should customers pay online, at pickup or both?"
+        },
+        {
+          "key": "fulfilment",
+          "label": "Fulfilment",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Will you offer pickup, delivery or both?"
+        },
+        {
+          "key": "content.owner",
+          "label": "Menu content",
+          "status": "Missing",
+          "role": "open",
+          "sourceIds": [],
+          "flags": [],
+          "question": "Who will supply the menu and photos?"
+        }
+      ]
+    }
+  }
+]

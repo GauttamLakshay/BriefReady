@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "requestId": "demo_r1_001",
+  "revision": 1,
+  "consent": true,
+  "clauses": [
+    {
+      "id": "S1",
+      "headingId": null,
+      "text": "I need a bakery website where people can order online."
+    },
+    {
+      "id": "S2",
+      "headingId": null,
+      "text": "Can we launch soon?"
+    }
+  ]
+}

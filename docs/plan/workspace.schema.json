@@ -1,0 +1,969 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BriefReady review view and event vocabulary",
+  "description": "Design examples for the UI and local decision engine. The root validates a single view. Validate each event against #/$defs/Event. The approval flag is exclusively local.",
+  "$ref": "#/$defs/View",
+  "$defs": {
+    "Document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "original",
+        "clauses"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "original": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 6000
+        },
+        "clauses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "start",
+              "end",
+              "headingId"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^S[1-9][0-9]{0,3}$"
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "headingId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^S[1-9][0-9]{0,3}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 6000
+        }
+      }
+    },
+    "Decision": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "label",
+            "status",
+            "role",
+            "sourceIds",
+            "flags",
+            "question"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "status": {
+              "const": "Confirmed"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "task",
+                "constraint",
+                "excluded",
+                "later"
+              ]
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[SR][1-9][0-9]{0,3}$"
+              },
+              "minItems": 1,
+              "maxItems": 12,
+              "uniqueItems": true
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "vague",
+                  "conditional",
+                  "example",
+                  "conflict",
+                  "history",
+                  "preference",
+                  "correction",
+                  "instruction",
+                  "needs_review"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 9,
+              "uniqueItems": true
+            },
+            "question": {
+              "const": null
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "label",
+            "status",
+            "role",
+            "sourceIds",
+            "flags",
+            "question"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "status": {
+              "const": "Unclear"
+            },
+            "role": {
+              "const": "open"
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[SR][1-9][0-9]{0,3}$"
+              },
+              "minItems": 1,
+              "maxItems": 12,
+              "uniqueItems": true
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "vague",
+                  "conditional",
+                  "example",
+                  "conflict",
+                  "history",
+                  "preference",
+                  "correction",
+                  "instruction",
+                  "needs_review"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 9,
+              "uniqueItems": true
+            },
+            "question": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "label",
+            "status",
+            "role",
+            "sourceIds",
+            "flags",
+            "question"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "status": {
+              "const": "Missing"
+            },
+            "role": {
+              "const": "open"
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[SR][1-9][0-9]{0,3}$"
+              },
+              "minItems": 0,
+              "maxItems": 0
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "vague",
+                  "conditional",
+                  "example",
+                  "conflict",
+                  "history",
+                  "preference",
+                  "correction",
+                  "instruction",
+                  "needs_review"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 9,
+              "uniqueItems": true
+            },
+            "question": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          }
+        }
+      ]
+    },
+    "Suggestion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "label",
+            "status",
+            "role",
+            "sourceIds",
+            "flags",
+            "question"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "status": {
+              "const": "Confirmed"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "task",
+                "constraint",
+                "excluded",
+                "later"
+              ]
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^S[1-9][0-9]{0,3}$"
+              },
+              "minItems": 1,
+              "maxItems": 12,
+              "uniqueItems": true
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "vague",
+                  "conditional",
+                  "example",
+                  "conflict",
+                  "history",
+                  "preference",
+                  "correction",
+                  "instruction",
+                  "needs_review"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 9,
+              "uniqueItems": true
+            },
+            "question": {
+              "const": null
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "label",
+            "status",
+            "role",
+            "sourceIds",
+            "flags",
+            "question"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "status": {
+              "const": "Unclear"
+            },
+            "role": {
+              "const": "open"
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^S[1-9][0-9]{0,3}$"
+              },
+              "minItems": 1,
+              "maxItems": 12,
+              "uniqueItems": true
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "vague",
+                  "conditional",
+                  "example",
+                  "conflict",
+                  "history",
+                  "preference",
+                  "correction",
+                  "instruction",
+                  "needs_review"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 9,
+              "uniqueItems": true
+            },
+            "question": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "label",
+            "status",
+            "role",
+            "sourceIds",
+            "flags",
+            "question"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "status": {
+              "const": "Missing"
+            },
+            "role": {
+              "const": "open"
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^S[1-9][0-9]{0,3}$"
+              },
+              "minItems": 0,
+              "maxItems": 0
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "vague",
+                  "conditional",
+                  "example",
+                  "conflict",
+                  "history",
+                  "preference",
+                  "correction",
+                  "instruction",
+                  "needs_review"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 9,
+              "uniqueItems": true
+            },
+            "question": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          }
+        }
+      ]
+    },
+    "Row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding",
+        "approved",
+        "canApprove",
+        "dependsOn",
+        "needsCheck"
+      ],
+      "properties": {
+        "finding": {
+          "$ref": "#/$defs/Decision"
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "canApprove": {
+          "type": "boolean"
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+            "description": "Stable semantic key within one review. Use the shared registry before extending it."
+          },
+          "minItems": 0,
+          "maxItems": 40,
+          "uniqueItems": true
+        },
+        "needsCheck": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Reply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "key",
+        "text",
+        "replaces"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^R[1-9][0-9]{0,3}$"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+          "description": "Stable semantic key within one review. Use the shared registry before extending it."
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^R[1-9][0-9]{0,3}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "requestId",
+            "revision"
+          ],
+          "properties": {
+            "type": {
+              "const": "AI_BEGIN"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,64}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "requestId",
+            "revision",
+            "suggestions"
+          ],
+          "properties": {
+            "type": {
+              "const": "AI_OK"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,64}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "suggestions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Suggestion"
+              },
+              "minItems": 0,
+              "maxItems": 40
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "requestId",
+            "revision",
+            "code"
+          ],
+          "properties": {
+            "type": {
+              "const": "AI_FAIL"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,64}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "BAD_REQUEST",
+                "FORBIDDEN",
+                "METHOD",
+                "TOO_LARGE",
+                "MEDIA_TYPE",
+                "RATE_LIMIT",
+                "INVALID_MODEL",
+                "UNAVAILABLE",
+                "TIMEOUT",
+                "NETWORK",
+                "CANCELLED"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key"
+          ],
+          "properties": {
+            "type": {
+              "const": "APPROVE"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key"
+          ],
+          "properties": {
+            "type": {
+              "const": "REVOKE"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key",
+            "label"
+          ],
+          "properties": {
+            "type": {
+              "const": "EDIT"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "item"
+          ],
+          "properties": {
+            "type": {
+              "const": "REVIEW"
+            },
+            "item": {
+              "$ref": "#/$defs/Decision"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key",
+            "question"
+          ],
+          "properties": {
+            "type": {
+              "const": "QUESTION_EDIT"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "question": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key",
+            "direction"
+          ],
+          "properties": {
+            "type": {
+              "const": "MOVE"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key",
+            "text",
+            "replaces",
+            "choice",
+            "role"
+          ],
+          "properties": {
+            "type": {
+              "const": "ANSWER"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+              "description": "Stable semantic key within one review. Use the shared registry before extending it."
+            },
+            "text": {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 1200
+            },
+            "replaces": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^R[1-9][0-9]{0,3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "choice": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "online",
+                    "pickup",
+                    "both",
+                    "other",
+                    "open"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "task",
+                "constraint",
+                "excluded",
+                "later",
+                "open"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "View": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doc",
+        "mode",
+        "notice",
+        "items",
+        "questionKeys",
+        "checklistKeys",
+        "replies",
+        "suggestions",
+        "showComparison",
+        "copy"
+      ],
+      "properties": {
+        "doc": {
+          "$ref": "#/$defs/Document"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "local",
+            "pending",
+            "assisted",
+            "fallback"
+          ]
+        },
+        "notice": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Row"
+          },
+          "minItems": 0,
+          "maxItems": 300
+        },
+        "questionKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+            "description": "Stable semantic key within one review. Use the shared registry before extending it."
+          },
+          "minItems": 0,
+          "maxItems": 300,
+          "uniqueItems": true
+        },
+        "checklistKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$",
+            "description": "Stable semantic key within one review. Use the shared registry before extending it."
+          },
+          "minItems": 0,
+          "maxItems": 300,
+          "uniqueItems": true
+        },
+        "replies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reply"
+          },
+          "minItems": 0,
+          "maxItems": 300
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "minItems": 0,
+          "maxItems": 40,
+          "uniqueItems": true
+        },
+        "showComparison": {
+          "type": "boolean"
+        },
+        "copy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "brief",
+            "checklist",
+            "questions"
+          ],
+          "properties": {
+            "brief": {
+              "type": "string"
+            },
+            "checklist": {
+              "type": "string"
+            },
+            "questions": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

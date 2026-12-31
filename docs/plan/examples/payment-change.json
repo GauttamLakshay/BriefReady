@@ -1,0 +1,73 @@
+{
+  "description": "Same request as first-view.json. Human input only. Previews produce no event. Assertions concern meaning and keys, not exact display words.",
+  "steps": [
+    {
+      "event": {
+        "type": "APPROVE",
+        "key": "website"
+      },
+      "checklistKeys": [
+        "website"
+      ],
+      "providerVisible": false,
+      "activeReply": null
+    },
+    {
+      "event": {
+        "type": "APPROVE",
+        "key": "ordering"
+      },
+      "checklistKeys": [
+        "website",
+        "ordering"
+      ],
+      "providerVisible": false,
+      "activeReply": null
+    },
+    {
+      "event": {
+        "type": "ANSWER",
+        "key": "payment",
+        "text": "Please integrate a gateway for online card payments.",
+        "replaces": null,
+        "choice": "online",
+        "role": "constraint"
+      },
+      "checklistKeys": [
+        "website",
+        "ordering"
+      ],
+      "providerVisible": true,
+      "activeReply": "R1"
+    },
+    {
+      "event": {
+        "type": "APPROVE",
+        "key": "payment.gateway"
+      },
+      "checklistKeys": [
+        "website",
+        "ordering",
+        "payment.gateway"
+      ],
+      "providerVisible": true,
+      "activeReply": "R1"
+    },
+    {
+      "event": {
+        "type": "ANSWER",
+        "key": "payment",
+        "text": "Correction. Customers should pay at pickup only.",
+        "replaces": "R1",
+        "choice": "pickup",
+        "role": "constraint"
+      },
+      "checklistKeys": [
+        "website",
+        "ordering"
+      ],
+      "providerVisible": false,
+      "activeReply": "R2"
+    }
+  ]
+}

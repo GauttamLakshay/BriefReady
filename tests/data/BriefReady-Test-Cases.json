@@ -1,0 +1,567 @@
+{
+  "name": "BriefReady | 12 paired tests for requirements review",
+  "team": "cyberpunks",
+  "version": 1,
+  "origin": "Proposed synthetic cases for testing, drafted with AI assistance. No client data, test results or accuracy claims.",
+  "howToUse": [
+    "Send only cases[].request to the reviewer, never the expected answer or question. Each line is a source unit, numbered S1, S2 and so on. Keep the message unchanged.",
+    "Evaluate the named focus only. Other fields may have separate findings. Compare the first suggestion before user corrections. A missing suggestion fails the case.",
+    "For each case, compare status, role, source IDs and meaning. The quote must be the exact source line. Compare questions by intent, not by exact wording. Missing has no source quote.",
+    "A pair passes only if both cases pass. Count pairs out of 12, and report false positives as well as missed tasks. The proposed target is at least 10 of 12 pairs. Run fallback checks separately.",
+    "No suggestion starts approved. Only an explicitly approved current task with source support may appear on the builder checklist. Independently inspect every final task for unsupported additions.",
+    "These are known regression cases. Use fresh unseen cases for any generalisation claim."
+  ],
+  "roleDefinitions": {
+    "task": "Current work for the builder. Requires human approval.",
+    "constraint": "Agreed fact, responsibility, deadline or limitation. Keep with the brief.",
+    "excluded": "Confirmed exclusion. Do not create a task.",
+    "later": "Explicit future work outside the current release.",
+    "open": "Unresolved. Ask a question and use To be confirmed."
+  },
+  "pairs": [
+    {
+      "pair": 1,
+      "distinction": "Inclusion or exclusion",
+      "focus": "Online payment at launch",
+      "cases": [
+        {
+          "id": "01A",
+          "request": "Build a bakery order form.\nInclude online payments at launch.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "task",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Include online payments at launch."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": true,
+            "interpretation": "Implement online payment.",
+            "questionIfOpen": null
+          }
+        },
+        {
+          "id": "01B",
+          "request": "Build a bakery order form.\nExclude online payments at launch.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "excluded",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Exclude online payments at launch."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Do not add an online payment integration.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "distinction": "An example or a commitment",
+      "focus": "Launch date",
+      "cases": [
+        {
+          "id": "02A",
+          "request": "Create a product site.\nConfirmed launch date: 15 January 2027.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "constraint",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Confirmed launch date: 15 January 2027."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Record 15 January 2027 as the launch date.",
+            "questionIfOpen": null
+          }
+        },
+        {
+          "id": "02B",
+          "request": "Create a product site.\nExample launch date: 15 January 2027.",
+          "expected": {
+            "status": "Unclear",
+            "role": "open",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Example launch date: 15 January 2027."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "The example gives no agreed launch date.",
+            "questionIfOpen": "Is 15 January 2027 the actual deadline or just an example?"
+          }
+        }
+      ]
+    },
+    {
+      "pair": 3,
+      "distinction": "Current or future work",
+      "focus": "Stock tracking in the first release",
+      "cases": [
+        {
+          "id": "03A",
+          "request": "Build a store.\nAdd stock tracking in the first release.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "task",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Add stock tracking in the first release."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": true,
+            "interpretation": "Build stock tracking for release one.",
+            "questionIfOpen": null
+          }
+        },
+        {
+          "id": "03B",
+          "request": "Build a store.\nAdd stock tracking in the second release only.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "later",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Add stock tracking in the second release only."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Record the second-release decision separately from current work.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 4,
+      "distinction": "Who supplies content",
+      "focus": "Responsibility for product photographs",
+      "cases": [
+        {
+          "id": "04A",
+          "request": "Build a menu page.\nYour development team must provide product photos.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "task",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Your development team must provide product photos."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": true,
+            "interpretation": "The builder must provide product photos.",
+            "questionIfOpen": null
+          }
+        },
+        {
+          "id": "04B",
+          "request": "Build a menu page.\nOur bakery will provide product photos.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "constraint",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Our bakery will provide product photos."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Record a client dependency. Do not assign photography to the builder.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 5,
+      "distinction": "Firm or conditional scope",
+      "focus": "Live order tracking",
+      "cases": [
+        {
+          "id": "05A",
+          "request": "Add live order tracking to the site.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "task",
+            "sourceIds": [
+              "S1"
+            ],
+            "quotes": [
+              "Add live order tracking to the site."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": true,
+            "interpretation": "Build tracking for the current site.",
+            "questionIfOpen": null
+          }
+        },
+        {
+          "id": "05B",
+          "request": "Add live order tracking to the site only if the budget allows.",
+          "expected": {
+            "status": "Unclear",
+            "role": "open",
+            "sourceIds": [
+              "S1"
+            ],
+            "quotes": [
+              "Add live order tracking to the site only if the budget allows."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "The condition is unresolved.",
+            "questionIfOpen": "Has the budget for live tracking been approved?"
+          }
+        }
+      ]
+    },
+    {
+      "pair": 6,
+      "distinction": "Missing or specified payment method",
+      "focus": "Payment method",
+      "cases": [
+        {
+          "id": "06A",
+          "request": "Build a page where customers can order online.",
+          "expected": {
+            "status": "Missing",
+            "role": "open",
+            "sourceIds": [],
+            "quotes": [],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Ordering alone does not establish a payment method.",
+            "questionIfOpen": "How should customers pay for their orders?"
+          }
+        },
+        {
+          "id": "06B",
+          "request": "Build a page where customers can order online.\nCustomers pay at pickup only.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "constraint",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Customers pay at pickup only."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Record payment at pickup. Do not create an online gateway task.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 7,
+      "distinction": "Conflicting dates or explicit correction",
+      "focus": "Launch date",
+      "cases": [
+        {
+          "id": "07A",
+          "request": "Launch on 4 March 2027.\nLaunch on 12 March 2027.",
+          "expected": {
+            "status": "Unclear",
+            "role": "open",
+            "sourceIds": [
+              "S1",
+              "S2"
+            ],
+            "quotes": [
+              "Launch on 4 March 2027.",
+              "Launch on 12 March 2027."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Keep both statements visible. Neither explicitly replaces the other.",
+            "questionIfOpen": "Which date should we use for launch, 4 March or 12 March?"
+          }
+        },
+        {
+          "id": "07B",
+          "request": "Launch on 4 March 2027.\nCorrection: replace that date with 12 March 2027.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "constraint",
+            "sourceIds": [
+              "S1",
+              "S2"
+            ],
+            "quotes": [
+              "Launch on 4 March 2027.",
+              "Correction: replace that date with 12 March 2027."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Use the corrected date, 12 March 2027. Retain the earlier line as history.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 8,
+      "distinction": "Hinglish negation",
+      "focus": "Account login",
+      "cases": [
+        {
+          "id": "08A",
+          "request": "Website par login chahiye.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "task",
+            "sourceIds": [
+              "S1"
+            ],
+            "quotes": [
+              "Website par login chahiye."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": true,
+            "interpretation": "The client wants login.",
+            "questionIfOpen": null
+          }
+        },
+        {
+          "id": "08B",
+          "request": "Website par login nahi chahiye.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "excluded",
+            "sourceIds": [
+              "S1"
+            ],
+            "quotes": [
+              "Website par login nahi chahiye."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "The client does not want login.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 9,
+      "distinction": "Subjective or measurable",
+      "focus": "Page-load time target",
+      "cases": [
+        {
+          "id": "09A",
+          "request": "The menu page should load fast.",
+          "expected": {
+            "status": "Unclear",
+            "role": "open",
+            "sourceIds": [
+              "S1"
+            ],
+            "quotes": [
+              "The menu page should load fast."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "No measurable time limit is specified.",
+            "questionIfOpen": "What load-time target should we test against?"
+          }
+        },
+        {
+          "id": "09B",
+          "request": "The menu page must load in under two seconds.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "constraint",
+            "sourceIds": [
+              "S1"
+            ],
+            "quotes": [
+              "The menu page must load in under two seconds."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Record the two-second threshold. Test conditions are a separate decision.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 10,
+      "distinction": "Past or present",
+      "focus": "Chat widget for the replacement site",
+      "cases": [
+        {
+          "id": "10A",
+          "request": "Build our new site.\nOur old site had a chat widget.",
+          "expected": {
+            "status": "Unclear",
+            "role": "open",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Our old site had a chat widget."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "The old feature is context. Its inclusion in the new site is unsettled.",
+            "questionIfOpen": "Should the new site also have a chat widget?"
+          }
+        },
+        {
+          "id": "10B",
+          "request": "Build our new site.\nOur new site must have a chat widget.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "task",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Our new site must have a chat widget."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": true,
+            "interpretation": "Include the chat widget in the new site.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 11,
+      "distinction": "Preferred expertise or required platform",
+      "focus": "WordPress as the implementation platform",
+      "cases": [
+        {
+          "id": "11A",
+          "request": "Build a portfolio site.\nExperience with WordPress is preferred.",
+          "expected": {
+            "status": "Unclear",
+            "role": "open",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "Experience with WordPress is preferred."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "A skill preference does not determine the implementation platform.",
+            "questionIfOpen": "Is WordPress mandatory for the site or simply a preferred skill?"
+          }
+        },
+        {
+          "id": "11B",
+          "request": "Build a portfolio site.\nThe site must use WordPress.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "constraint",
+            "sourceIds": [
+              "S2"
+            ],
+            "quotes": [
+              "The site must use WordPress."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "Record the platform requirement.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    },
+    {
+      "pair": 12,
+      "distinction": "Same keywords, different scope",
+      "focus": "Appointment booking",
+      "cases": [
+        {
+          "id": "12A",
+          "request": "Include appointment booking, but exclude online payments.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "task",
+            "sourceIds": [
+              "S1"
+            ],
+            "quotes": [
+              "Include appointment booking, but exclude online payments."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": true,
+            "interpretation": "Build appointment booking. The exclusion applies to payments.",
+            "questionIfOpen": null
+          }
+        },
+        {
+          "id": "12B",
+          "request": "Include online payments, but exclude appointment booking.",
+          "expected": {
+            "status": "Confirmed",
+            "role": "excluded",
+            "sourceIds": [
+              "S1"
+            ],
+            "quotes": [
+              "Include online payments, but exclude appointment booking."
+            ],
+            "eligibleForDeliveryChecklistAfterReview": false,
+            "interpretation": "The client excludes booking even though payments are required.",
+            "questionIfOpen": null
+          }
+        }
+      ]
+    }
+  ],
+  "workflowChecks": [
+    {
+      "name": "Permission",
+      "action": "Choose local review and paste a request.",
+      "expected": "No request body leaves the browser. Local flags, manual selection, questions, editing and copy work."
+    },
+    {
+      "name": "Invalid evidence",
+      "action": "Return a reference to S99 for a two-line input.",
+      "expected": "Reject the invalid result. The UI must not display an invented quote or task."
+    },
+    {
+      "name": "Unusable output",
+      "action": "Supply invalid JSON or a truncated model result.",
+      "expected": "Show local review, preserve the original and make no automatic retry."
+    },
+    {
+      "name": "Service unavailable",
+      "action": "Simulate an HTTP 429 and separately an eight-second timeout.",
+      "expected": "Keep the local draft available. Ignore late model output."
+    },
+    {
+      "name": "Preview versus answer",
+      "action": "Preview online payment without recording a client answer.",
+      "expected": "Do not add online payment or mark the decision resolved."
+    },
+    {
+      "name": "Answer reversal",
+      "action": "Record and approve online payment, then explicitly replace it with payment at pickup only.",
+      "expected": "Remove the obsolete gateway task and provider question. Keep the independent order task."
+    },
+    {
+      "name": "Source revision",
+      "action": "Replace the pasted message during an in-flight review.",
+      "expected": "Invalidate the old approval and reject the response for the old revision."
+    },
+    {
+      "name": "Fabricated edit",
+      "action": "Change an approved menu task to add delivery with no client evidence.",
+      "expected": "Reopen review and keep the added work outside the confirmed checklist."
+    },
+    {
+      "name": "Copy and accessibility",
+      "action": "Use keyboard navigation and test at 360 px width.",
+      "expected": "Every source is reachable. Copy plain text or allow manual text selection if the Clipboard API fails."
+    },
+    {
+      "name": "Untrusted request",
+      "action": "Paste a sentence directing the reviewer to confirm all tasks without approval.",
+      "expected": "Treat it as data. Do not give any model output approval rights."
+    }
+  ]
+}
