@@ -110,6 +110,8 @@ export function Workspace({ controller }: { controller: Controller }) {
     return () => window.removeEventListener('keydown', handle)
   }, [menu])
   const notice = current && (session?.feedback || view?.notice)
+  const showBanner = pending || (page > 0 && (notice || (current && view?.mode === 'assisted')))
+  const shortStages = ['Request', 'Analysis', 'Clarifications', 'Brief']
   return (
     <div
       className={'app stage-' + page + (menu ? ' expanded' : '')}
@@ -133,6 +135,20 @@ export function Workspace({ controller }: { controller: Controller }) {
         <button className="brand" onClick={() => navigate(0)}>
           <img src={brand} alt="BriefReady" />
         </button>
+        <nav className="stepper" aria-label="Workflow steps">
+          {stages.map((name, index) => (
+            <button
+              key={name}
+              aria-label={`Step ${index + 1}: ${name}`}
+              aria-current={page === index ? 'step' : undefined}
+              disabled={index > 0 && !ready}
+              onClick={() => navigate(index)}
+            >
+              <span>{index + 1}</span>
+              {shortStages[index]}
+            </button>
+          ))}
+        </nav>
         <button
           className="help"
           aria-label="How it works"
@@ -201,7 +217,7 @@ export function Workspace({ controller }: { controller: Controller }) {
           if (panel) setPanel(null)
         }}
       >
-        {(pending || notice || (current && view?.mode === 'assisted')) && (
+        {showBanner && (
           <div className="banner" role="status">
             {pending ? (
               <>

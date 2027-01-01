@@ -211,6 +211,7 @@ export function Analysis({
   const questions = queue(session)
   const findings = view.items.map((r) => r.finding)
   const tasks = findings.filter((f) => f.role === 'task')
+  const approvedCount = view.items.filter((r) => r.finding.role === 'task' && r.approved).length
   const other = findings.filter((f) => f.role !== 'task' && f.role !== 'open')
   function point(f: Decision) {
     const row = view.items.find((r) => r.finding.key === f.key)
@@ -245,22 +246,62 @@ export function Analysis({
   }
   return (
     <section className="analysis">
-      <h1>
-        <img src={analysis} alt="Analysis" />
-      </h1>
-      <p>Review the client request, clarify the unknowns, and confirm scope.</p>
-      <section className="insights-panel" aria-label="Project clarity">
-        <div className="score-heading"><h2>Project clarity</h2><strong aria-live="polite">{now.score}%</strong></div>
-        <progress aria-label="Project clarity score" value={now.score} max={100} />
-        <p>Initial {before.score}% · Current {now.score}% · {now.confirmed} confirmed · {now.unclear} unclear · {now.missing} missing</p>
-        <details><summary>How the score works</summary><p>Confirmed findings count as 1, unclear or unchecked findings as 0.5, missing as 0. The score divides the total by the number of current findings. New findings can change the denominator. This measures identified requirements, not approval, project quality, or readiness to launch.</p></details>
-        <details><summary>Before and after comparison</summary>
-          <div className="insight-comparison">
-            <div><h3>Original request</h3><pre>{local.doc.original}</pre></div>
-            <div><h3>Current project brief</h3><pre>{view.copy.brief || 'No confirmed commitments yet.'}</pre><Copy label="Copy current brief" text={view.copy.brief}/></div>
+      <div className="stageHead">
+        <div>
+          <h1>
+            <img src={analysis} alt="Analysis" />
+          </h1>
+          <p>Review the client request, clarify the unknowns, and confirm scope.</p>
+        </div>
+        <div className="metrics" aria-label="Review summary">
+          <span>
+            <b>{approvedCount}/{tasks.length}</b> tasks approved
+          </span>
+          <span>
+            <b>{questions.length}</b> open {questions.length === 1 ? 'question' : 'questions'}
+          </span>
+          <span>
+            <b>{other.length}</b> {other.length === 1 ? 'decision' : 'decisions'}
+          </span>
+          <small>{view.mode === 'assisted' ? 'Assisted' : 'Local'}</small>
+        </div>
+      </div>
+      <section className="insights-panel clarity-bar" aria-label="Project clarity">
+        <div className="score-row">
+          <div className="score-heading">
+            <h2>Project clarity</h2>
+            <strong aria-live="polite">{now.score}%</strong>
           </div>
-          <p>Only approved tasks and checked constraints enter the brief. Open decisions remain marked as to be confirmed.</p>
-        </details>
+          <progress aria-label="Project clarity score" value={now.score} max={100} />
+          <p className="score-meta">
+            Initial {before.score}% · Current {now.score}% · {now.confirmed} confirmed · {now.unclear} unclear · {now.missing} missing
+          </p>
+        </div>
+        <div className="clarity-links">
+          <details>
+            <summary>How the score works</summary>
+            <p>
+              Confirmed findings count as 1, unclear or unchecked findings as 0.5, missing as 0. The score divides the
+              total by the number of current findings. New findings can change the denominator. This measures identified
+              requirements, not approval, project quality, or readiness to launch.
+            </p>
+          </details>
+          <details>
+            <summary>Before and after comparison</summary>
+            <div className="insight-comparison">
+              <div>
+                <h3>Original request</h3>
+                <pre>{local.doc.original}</pre>
+              </div>
+              <div>
+                <h3>Current project brief</h3>
+                <pre>{view.copy.brief || 'No confirmed commitments yet.'}</pre>
+                <Copy label="Copy current brief" text={view.copy.brief} />
+              </div>
+            </div>
+            <p>Only approved tasks and checked constraints enter the brief. Open decisions remain marked as to be confirmed.</p>
+          </details>
+        </div>
       </section>
       <div className="columns">
         <article className="message paper">
@@ -275,31 +316,48 @@ export function Analysis({
           <h2>
             <img src={questionTitle} alt="Clarification questions" />
           </h2>
-          {(all ? questions : questions.slice(0, 3)).map((q) => (
-            <button key={q.key} className="question" onClick={() => review(q.key)}>
-              <span>
-                <b>{q.label}</b> · {q.status} · {questionInsight(q, view).priority}
-              </span>
-              {q.question}
-              <Icon name="next" />
-            </button>
-          ))}
-          {!questions.length && <p>No open questions.</p>}
-          {questions.length > 3 && (
-            <button className="subtle" onClick={() => setAll(!all)}>
-              {all ? 'Show top three' : 'Show all ' + questions.length + ' questions'}
-            </button>
+          <div className="questionList">
+            {(all ? questions : questions.slice(0, 3)).map((q) => (
+              <button key={q.key} className="question" onClick={() => review(q.key)}>
+                <span>
+                  <b>{q.label}</b> · {q.status} · {questionInsight(q, view).priority}
+                </span>
+                {q.question}
+                <Icon name="next" />
+              </button>
+            ))}
+            {!questions.length && <p>No open questions.</p>}
+            {questions.length > 3 && (
+              <button className="subtle" onClick={() => setAll(!all)}>
+                {all ? 'Show top three' : 'Show all ' + questions.length + ' questions'}
+              </button>
+            )}
+          </div>
+          {questions.length > 0 ? (
+            <>
+              <button className="primary" onClick={() => review()}>
+                Review questions
+                <Icon name="arrow" />
+              </button>
+              <button className="subtle" onClick={brief}>
+                Project brief
+                <Icon name="arrow" />
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="primary" onClick={brief}>
+                Project brief
+                <Icon name="arrow" />
+              </button>
+              {!!view.replies.length && (
+                <button className="secondary" onClick={() => review()}>
+                  Review questions
+                  <Icon name="arrow" />
+                </button>
+              )}
+            </>
           )}
-          {(questions.length > 0 || !!view.replies.length) && (
-            <button className="primary" onClick={() => review()}>
-              Review questions
-              <Icon name="arrow" />
-            </button>
-          )}
-          <button className="subtle" onClick={brief}>
-            Project brief
-            <Icon name="arrow" />
-          </button>
         </div>
         <div className="scope">
           <h2>
