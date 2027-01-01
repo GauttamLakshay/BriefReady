@@ -2,24 +2,35 @@
 
 Team cyberpunks · MeetAndHack final round
 
-**Carbon integration branch.** Turn a website request into a project brief, checklist and open questions. The Carbon interface connects local extraction to the review engine. Inspect evidence, approve supported tasks and record or replace client replies. [Walk through a payment change](src/ui/README.md).
+**Integrated release candidate.** Turn a website request into a project brief, checklist and open questions. The Carbon interface connects local extraction to the review engine. Inspect evidence, approve supported tasks and record or replace client replies. [Walk through a payment change](src/ui/README.md).
 
 ## Get started
 
 Install Node 24 and Git. Accept your GitHub invitation, then run these commands once.
 
 ```sh
-git clone --branch integration/carbon https://github.com/GauttamLakshay/BriefReady.git
-cd BriefReady
+git clone --branch work/full-integration https://github.com/GauttamLakshay/BriefReady.git BriefReady-Final
+cd BriefReady-Final
 npm ci
 npm run dev
 ```
 
 Open the URL shown in the terminal. Local review needs no credentials. Copy your work before refreshing or starting a new review. Both clear the draft.
 
+## Run with optional Gemma assistance
+
+From the cloned folder, stop Vite and run the following with Node 24. If needed, sign in to your own Cloudflare account with `npx wrangler login` first. Check Workers AI access and available quota.
+
+```sh
+npm run build
+npx wrangler dev
+```
+
+Open the URL printed by Wrangler (usually http://127.0.0.1:8787). Analyze a synthetic request, select **Try AI assistance**, inspect the masked preview, and approve it before sending. Live requests use Cloudflare quota. Look for **Assisted review** or a fallback message. Approve supported tasks in Scope to populate **Project brief → Checklist**.
+
 ## Pick your branch
 
-Stay on `integration/carbon` to run the integrated app. Contributors working separately can switch to their assigned branches.
+Stay on `work/full-integration` to run the integrated app. Contributors working separately can switch to their assigned branches.
 
 | Owner | Command | Assignment |
 |---|---|---|
@@ -43,7 +54,7 @@ Where Chromium is already installed, set CHROMIUM_PATH to its executable instead
 
 ## Release status
 
-Local checks passed with Node 24, including 177 unit and integration tests and 20 Chromium browser tests. This branch is for local review. Vite serves the frontend. Optional AI requires the same-origin Cloudflare Worker at `/api/review`. The Worker tests use simulated platform bindings. There is no verified hosted URL or live inference result. Deployment and human review are pending.
+Run the checks above with Node 24. The additional school-records tests use simulated Cloudflare bindings and exercise the real review engine. This branch is for local review. Vite serves the frontend. Optional AI requires the same-origin Cloudflare Worker at `/api/review`. The Worker tests use simulated platform bindings. There is no verified hosted URL or live inference result. Deployment and human review are pending.
 
 ## Team notes
 
