@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decisionSchema, requestSchema } from '../../src/contracts'
 import type { AnalysisResult, ReviewEvent, ReviewRequest, View } from '../../src/contracts'
+import * as review from '../../src/review'
 import { createSession } from '../../src/ui/session'
 import type { Engine } from '../../src/ui/session'
 import { queue } from '../../src/ui/Findings'
@@ -44,8 +45,8 @@ function harness() {
 afterEach(() => vi.useRealTimers())
 
 describe('Carbon integration', () => {
-  it('uses real preparation with no decision engine and no invented review', () => {
-    const session = createSession(null)
+  it('starts a real review with an empty approval list and preserves invalid input', () => {
+    const session = createSession(review)
     expect(session.start('   ')).toBeTruthy()
     expect(session.start('🌐'.repeat(6001))).toBeTruthy()
     expect(session.start('🌐'.repeat(6000))).toBeUndefined()
@@ -53,7 +54,9 @@ describe('Carbon integration', () => {
     session.start(original)
     const state = session.read()!
     expect(state.local.doc.original).toBe(original)
-    expect(state.view).toBeNull()
+    expect(state.view.doc.original).toBe(original)
+    expect(state.view.checklistKeys).toEqual([])
+    expect(state.view.items.some((r) => r.finding.key === 'feature.booking' && r.canApprove)).toBe(true)
     expect(state.local.local.some((r) => r.key === 'feature.booking')).toBe(true)
     expect(queue(state).some((r) => r.key === 'payment')).toBe(false)
     expect(session.start('')).toBeTruthy()

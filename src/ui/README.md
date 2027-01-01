@@ -1,25 +1,21 @@
 # Carbon frontend integration
 
-The application entry is the repository's existing `src/main.tsx`. Run `npm ci` with Node 24, then `npm run dev`. The original Carbon artwork is used for paper textures, the crane, branding and fixed lettering. Local copies of Inter and Source Serif 4 include their licenses in `fonts/`. Codex assisted with the frontend port, wiring and test code. Human review is pending.
+The existing React entry point mounts `App`, which passes Gaurav's review module to the session controller. The controller calls Arpan's `prepare(original, revision)` and passes the returned document and findings to `start`. User actions go through `reduce`. The UI reads `view` for approval eligibility, questions, evidence, history and all three copy actions. Drafts live in this tab until refresh or reset.
 
-## Available with analysis/arpan
+## Reproduce the payment change
 
-1. Paste a website request or choose **Try an example**, then **Analyze request**. Both use Arpan's `prepare(original, revision)`.
-2. Inspect the original and actual findings. Select a task or constraint to see the evidence. Select a question to see its status and copy it. The local list follows extraction order while review is unavailable.
-3. Use **Settings → New review** to clear the tab. Refresh also removes all draft state.
+1. Select **Use an example** and **Analyze request**. Approve the website and ordering tasks.
+2. Select **Review questions**. Compare both checkout options. Viewing a preview makes no decision.
+3. Enter “Please integrate a gateway for online card payments.” Select **Online** and confirm. In **Analysis**, approve the gateway, expand all questions and answer the provider question with “Use Stripe.”
+4. Open **Project brief** and check the gateway on **Checklist**. Select **Edit**, open the client payment decision, then select **Record or replace reply**. Replace it with “Pay at pickup only.” and select **At pickup**.
+5. The website and ordering stay approved. The gateway and provider leave the active brief. Switching back to online requires a fresh gateway approval. The provider question can accept a new reply while showing the earlier one as history.
 
-## Review module handoff
+## Assisted review
 
-The branch used for integration contains no review engine. No local result is treated as an approval. Final brief, checklist, saved answers, edits, reordering, payment comparison and assisted review require the review module.
+Local review works without a network connection after loading. The optional assistant sends a masked preview to the same-origin Worker only after approval. Editing the preview clears consent. Each revision gets at most one send. Vite alone does not serve the Worker. An offline HTML copy uses local review only.
 
-After the team supplies `src/review/index.ts`, restart Vite or rebuild. The exact file glob in `session.ts` loads these named synchronous exports when present.
+## Verification
 
-- `start(doc: Document, local: Suggestion[]): ReviewState`
-- `reduce(state: ReviewState, event: ReviewEvent): ReviewState`
-- `view(state: ReviewState): View`
+See the [root README](../../README.md) for commands. The connected browser tests run the app at the root URL on desktop and phone. The separate fixture page records UI events against example views. The Worker round-trip tests call the actual handler in process with simulated inference, rate limits and network transport. Hosted AI and account configuration require separate verification.
 
-All shared data types come from `src/contracts/index.ts`. The frontend uses the exported View for eligibility, order, history and copy text. Recheck the module against these signatures before release. The masked request path calls Arpan's existing `analyse(request, signal)` on explicit consent. It needs the same-origin Worker. Vite by itself does not host that endpoint.
-
-## Verification boundary
-
-Run `npm run typecheck`, `npm test`, `npm run build` and `npm run e2e`. Set CHROMIUM_PATH if using a system Chromium. Tests under `tests/e2e/ui` cover real extraction at the root URL. The separate fixture page passes the documented views to a test-only event recorder. It verifies the UI contract and intercepts Worker traffic. It does not validate Gaurav's reducer or hosted inference. Repeat the payment reversal in `docs/plan/examples/payment-change.json` with the real engine before release.
+The Carbon artwork supplies the paper textures, crane, branding and fixed lettering. Local copies of Inter and Source Serif 4 include their licenses in `fonts/`. Codex assisted with the frontend port, integration, tests and documentation. Human review remains pending.

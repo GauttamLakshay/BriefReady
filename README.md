@@ -2,24 +2,24 @@
 
 Team cyberpunks · MeetAndHack final round
 
-**Shared starting point.** The React preview accepts a sample or a pasted request in tab memory. Shared types and validation cover the optional review API. Extraction, decision logic, full UI and deployment are still to be implemented.
+**Carbon integration branch.** Turn a website request into a project brief, checklist and open questions. The Carbon interface connects local extraction to the review engine. Inspect evidence, approve supported tasks and record or replace client replies. [Walk through a payment change](src/ui/README.md).
 
 ## Get started
 
 Install Node 24 and Git. Accept your GitHub invitation, then run these commands once.
 
 ```sh
-git clone https://github.com/GauttamLakshay/BriefReady.git
+git clone --branch integration/carbon https://github.com/GauttamLakshay/BriefReady.git
 cd BriefReady
 npm ci
 npm run dev
 ```
 
-Open the URL shown in the terminal. The preview needs no credentials. Refresh clears the input.
+Open the URL shown in the terminal. Local review needs no credentials. Copy your work before refreshing or starting a new review. Both clear the draft.
 
 ## Pick your branch
 
-Switch before editing. In a fresh clone use the command below for your role. Ask your coding assistant to read AGENTS.md and your linked assignment, then implement the first pass only.
+Stay on `integration/carbon` to run the integrated app. Contributors working separately can switch to their assigned branches.
 
 | Owner | Command | Assignment |
 |---|---|---|
@@ -39,7 +39,11 @@ npx playwright install chromium
 npm run e2e
 ```
 
-Where Chromium is already installed, set CHROMIUM_PATH to its executable instead of downloading a browser. Browser checks cover the starting screen at desktop and phone widths. Contract fixtures describe expected data. They do not demonstrate an implemented review.
+Where Chromium is already installed, set CHROMIUM_PATH to its executable instead of downloading a browser. Browser checks cover desktop and 360 px phone layouts, including actual approvals, reply replacement, payment changes and copied outputs.
+
+## Release status
+
+Local checks passed with Node 24, including 177 unit and integration tests and 20 Chromium browser tests. This branch is for local review. Vite serves the frontend. Optional AI requires the same-origin Cloudflare Worker at `/api/review`. The Worker tests use simulated platform bindings. There is no verified hosted URL or live inference result. Deployment and human review are pending.
 
 ## Team notes
 

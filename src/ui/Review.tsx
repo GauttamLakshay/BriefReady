@@ -93,7 +93,7 @@ export function Clarifications({
   const { view, local } = session
   const open = queue(session)
   const other =
-    view?.items
+    view.items
       .filter(
         (r) =>
           !view.questionKeys.includes(r.finding.key) &&
@@ -112,11 +112,7 @@ export function Clarifications({
       <h1>
         <img src={clarifications} alt="Clarifications" />
       </h1>
-      <p>
-        {view
-          ? 'Review the client’s response and confirm it.'
-          : 'Review questions from the local analysis. Reply saving is unavailable.'}
-      </p>
+      <p>Review the client’s response and confirm it.</p>
     </>
   )
   if (!current)
@@ -126,19 +122,18 @@ export function Clarifications({
         <p>No active questions.</p>
         <div className="toolbar">
           <button onClick={back}>Analysis</button>
-          {view && <button onClick={brief}>Project brief</button>}
+          <button onClick={brief}>Project brief</button>
         </div>
       </section>
     )
   const { key, question, label } = current
   const index = topics.indexOf(current)
-  const answered = view?.replies.filter((r) => r.key === key) ?? []
-  const previous = answered.at(-1)
+  // A retired provider reply stays in history even when its question reopens.
+  const previous = view.replies.find((r) => r.key === key && current.sourceIds.includes(r.id))
   const draft = drafts.get(key) ?? blank
   const length = Array.from(draft.text).length
   const next = topics[(index + 1) % topics.length]
   function save() {
-    if (!view) return
     if (!draft.text.trim() || length > 1200) {
       setError('Enter the client’s reply in 1–1,200 characters.')
       return
@@ -193,15 +188,17 @@ export function Clarifications({
           <div className="toolbar">
             {question && <Copy key={key} label="Copy question" text={question} />}
             <button onClick={() => show('original')}>View original request</button>
-            {view && <button onClick={() => show('review')}>Edit finding</button>}
+            <button onClick={() => show('review')}>Edit finding</button>
           </div>
           <div className="context">
             <p>
               {current.status} · {label}
             </p>
           </div>
-          {current.sourceIds.length > 0 && <Evidence session={session} finding={current} />}
-          {view && question && (
+          {(current.sourceIds.length > 0 || view.replies.some((r) => r.key === key)) && (
+            <Evidence session={session} finding={current} />
+          )}
+          {question && (
             <div className="toolbar">
               <button onClick={() => show('edit')}>Edit question</button>
               {(['up', 'down'] as const).map((direction) => (
@@ -215,74 +212,65 @@ export function Clarifications({
               ))}
             </div>
           )}
-          {view?.showComparison && key === 'payment' && <Comparison />}
-          {view && (
-            <>
-              <label htmlFor="reply">{previous ? 'Replace reply' : 'Client reply'}</label>
-              <textarea
-                id="reply"
-                value={draft.text}
-                onChange={(e) => {
-                  setError('')
-                  update(key, { ...draft, text: e.target.value })
-                }}
-              />
-              <div className="toolbar">
-                {key === 'payment' && (
-                  <label>
-                    Payment method
-                    <select
-                      value={draft.choice ?? ''}
-                      onChange={(e) =>
-                        update(key, { ...draft, choice: (e.target.value || null) as Draft['choice'] })
-                      }
-                    >
-                      <option value="">Select method</option>
-                      <option value="online">Online</option>
-                      <option value="pickup">At pickup</option>
-                      <option value="both">Both</option>
-                      <option value="other">Other</option>
-                      <option value="open">Still open</option>
-                    </select>
-                  </label>
-                )}
-                <label>
-                  Decision
-                  <select
-                    value={draft.role}
-                    onChange={(e) => update(key, { ...draft, role: e.target.value as Draft['role'] })}
-                  >
-                    <option value="constraint">Constraint</option>
-                    <option value="task">Task</option>
-                    <option value="excluded">Excluded</option>
-                    <option value="later">Later</option>
-                    <option value="open">Unclear</option>
-                  </select>
-                </label>
-                <span>{length} / 1,200</span>
-              </div>
-              {error && <p role="alert">{error}</p>}
-              <div className="actions">
-                <button onClick={() => (topics.length > 1 ? jump(next.key) : back())}>Keep open</button>
-                <button className="primary" onClick={save}>
-                  {previous ? 'Replace reply' : 'Confirm reply'}
-                  <Icon name="arrow" />
-                </button>
-              </div>
-            </>
-          )}
+          {view.showComparison && key === 'payment' && <Comparison />}
+          <label htmlFor="reply">{previous ? 'Replace reply' : 'Client reply'}</label>
+          <textarea
+            id="reply"
+            value={draft.text}
+            onChange={(e) => {
+              setError('')
+              update(key, { ...draft, text: e.target.value })
+            }}
+          />
+          <div className="toolbar">
+            {key === 'payment' && (
+              <label>
+                Payment method
+                <select
+                  value={draft.choice ?? ''}
+                  onChange={(e) =>
+                    update(key, { ...draft, choice: (e.target.value || null) as Draft['choice'] })
+                  }
+                >
+                  <option value="">Select method</option>
+                  <option value="online">Online</option>
+                  <option value="pickup">At pickup</option>
+                  <option value="both">Both</option>
+                  <option value="other">Other</option>
+                  <option value="open">Still open</option>
+                </select>
+              </label>
+            )}
+            <label>
+              Decision
+              <select
+                value={draft.role}
+                onChange={(e) => update(key, { ...draft, role: e.target.value as Draft['role'] })}
+              >
+                <option value="constraint">Constraint</option>
+                <option value="task">Task</option>
+                <option value="excluded">Excluded</option>
+                <option value="later">Later</option>
+                <option value="open">Unclear</option>
+              </select>
+            </label>
+            <span>{length} / 1,200</span>
+          </div>
+          {error && <p role="alert">{error}</p>}
+          <div className="actions">
+            <button onClick={() => (topics.length > 1 ? jump(next.key) : back())}>Keep open</button>
+            <button className="primary" onClick={save}>
+              {previous ? 'Replace reply' : 'Confirm reply'}
+              <Icon name="arrow" />
+            </button>
+          </div>
           <div className="toolbar">
             <button onClick={back}>Analysis</button>
-            <Copy
-              label={'Copy questions (' + open.length + ')'}
-              text={view ? view.copy.questions : open.map((f) => f.question).join('\n')}
-            />
-            {view && (
-              <button onClick={brief}>
-                Project brief
-                <Icon name="arrow" />
-              </button>
-            )}
+            <Copy label={'Copy questions (' + open.length + ')'} text={view.copy.questions} />
+            <button onClick={brief}>
+              Project brief
+              <Icon name="arrow" />
+            </button>
           </div>
         </article>
       </div>
@@ -292,7 +280,7 @@ export function Clarifications({
         </Dialog>
       )}
       {dialog === 'edit' && <QuestionEditor finding={current} act={act} close={close} />}
-      {dialog === 'review' && view && (
+      {dialog === 'review' && (
         <Editor
           view={view}
           row={view.items.find((r) => r.finding.key === key)}

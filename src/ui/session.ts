@@ -9,15 +9,8 @@ export interface Engine<State> {
   reduce(state: State, event: ReviewEvent): State
 }
 
-// Keep a clean build on the extraction branch. Vite includes only the agreed entry point
-// when it exists. In its absence we can inspect prepare() results but cannot make decisions.
-const modules = import.meta.glob<Engine<unknown>>('../review/index.ts', { eager: true })
-const entry = modules['../review/index.ts']
-export const installed =
-  entry && [entry.start, entry.view, entry.reduce].every((fn) => typeof fn === 'function') ? entry : null
-
 export type Local = Extract<Prepared, { ok: true }>
-export type Session = { local: Local; view: View | null; sent: boolean; feedback: string }
+export type Session = { local: Local; view: View; sent: boolean; feedback: string }
 export type Action = Exclude<ReviewEvent, { type: 'AI_BEGIN' | 'AI_OK' | 'AI_FAIL' }>
 type Pending = {
   request: ReviewRequest
@@ -25,7 +18,7 @@ type Pending = {
   timer: ReturnType<typeof setTimeout>
 }
 
-export function createSession<State>(engine: Engine<State> | null, remote = analyse) {
+export function createSession<State>(engine: Engine<State>, remote = analyse) {
   let revision = 0
   let snapshot: Session | null = null
   let active: { state: State } | null = null
@@ -36,10 +29,35 @@ export function createSession<State>(engine: Engine<State> | null, remote = anal
     listeners.forEach((fn) => fn())
   }
   function dispatch(event: ReviewEvent, feedback = '', sent = snapshot?.sent ?? false) {
-    if (!snapshot || !engine || !active) return
+    if (!snapshot || !active) return
     const state = engine.reduce(active.state, event)
     const view = engine.view(state)
     active = { state }
+    if (event.type === 'ANSWER') {
+      const before = snapshot.view
+      const saved = view.replies.length > before.replies.length
+      const removed = before.checklistKeys.filter((k) => !view.checklistKeys.includes(k))
+      const stillOpen = view.questionKeys.includes(event.key)
+      if (!saved)
+        feedback =
+          (view.notice !== before.notice && view.notice) ||
+          'Reply unchanged. Check the current decision before replacing it.'
+      else if (stillOpen) feedback = 'Reply recorded. The decision still needs clarification.'
+      else feedback = 'Reply recorded.'
+      if (removed.length) {
+        const labels = before.items
+          .filter((r) => removed.includes(r.finding.key))
+          .map((r) => r.finding.label)
+        feedback += ' Removed from checklist: ' + labels.join(', ')
+      }
+      if (
+        view.questionKeys.includes('payment.provider') &&
+        !before.questionKeys.includes('payment.provider')
+      )
+        feedback += ' Payment provider is now open.'
+    }
+    if (!feedback && view.mode === 'fallback' && view.notice === snapshot.view.notice)
+      feedback = 'Local review is still available.'
     publish({ ...snapshot, view, feedback, sent })
   }
   function stop() {
@@ -81,8 +99,8 @@ export function createSession<State>(engine: Engine<State> | null, remote = anal
       if (snapshot?.local.doc.original === original) return
       const local = prepare(original, revision + 1)
       if (!local.ok) return local.message
-      const next = engine ? { state: engine.start(local.doc, local.local) } : null
-      const view = engine && next ? engine.view(next.state) : null
+      const next = { state: engine.start(local.doc, local.local) }
+      const view = engine.view(next.state)
       stop()
       revision++
       active = next
@@ -101,7 +119,7 @@ export function createSession<State>(engine: Engine<State> | null, remote = anal
       dispatch(event)
     },
     async send(request: ReviewRequest) {
-      if (!snapshot?.view || snapshot.sent || pending || !active || !engine) return
+      if (!snapshot || snapshot.sent || pending || !active) return
       const { masked, doc } = snapshot.local
       if (
         !masked ||
@@ -120,7 +138,7 @@ export function createSession<State>(engine: Engine<State> | null, remote = anal
       pending = job
       const ids = { requestId: request.requestId, revision: request.revision }
       dispatch({ type: 'AI_BEGIN', ...ids }, '', true)
-      if (snapshot.view?.mode !== 'pending') {
+      if (snapshot.view.mode !== 'pending') {
         stop()
         return
       }

@@ -3,7 +3,8 @@ import { Consent, Request } from './ui/Controls'
 import { Analysis, queue } from './ui/Findings'
 import { Brief, Clarifications } from './ui/Review'
 import type { Draft } from './ui/Review'
-import { createSession, installed } from './ui/session'
+import { createSession } from './ui/session'
+import * as reviewEngine from './review'
 import type { Controller } from './ui/session'
 import { Icon } from './ui/Icon'
 import brand from './ui/art/brand.webp'
@@ -12,7 +13,7 @@ const stages = ['Request', 'Analysis', 'Clarifications', 'Project brief']
 const icons = ['request', 'analysis', 'clarifications', 'brief'] as const
 
 export default function App() {
-  const [controller] = useState(() => createSession(installed))
+  const [controller] = useState(() => createSession(reviewEngine))
   return <Workspace controller={controller} />
 }
 
@@ -32,7 +33,11 @@ export function Workspace({ controller }: { controller: Controller }) {
   const current = session?.local.doc.original === message
   const ready = !!session && current
   const canAssist =
-    ready && view && session.local.masked && !session.sent && !!globalThis.crypto?.randomUUID
+    ready &&
+    session.local.masked &&
+    !session.sent &&
+    !!globalThis.crypto?.randomUUID &&
+    location.protocol !== 'file:'
   function navigate(index: number) {
     setPanel(null)
     setMenu(false)
@@ -94,7 +99,7 @@ export function Workspace({ controller }: { controller: Controller }) {
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
   }, [menu])
-  const notice = session?.feedback || view?.notice
+  const notice = current && (session?.feedback || view?.notice)
   return (
     <div
       className={'app stage-' + page + (menu ? ' expanded' : '')}
@@ -145,7 +150,8 @@ export function Workspace({ controller }: { controller: Controller }) {
                 <strong>How it works</strong>
                 <p>
                   Paste a website request and analyze it locally. Select a finding to see its source.
-                  Open a question to copy it.
+                  Approve supported tasks, record client replies, then open Project brief to copy the
+                  current brief, checklist or questions.
                 </p>
               </>
             ) : (
@@ -159,11 +165,13 @@ export function Workspace({ controller }: { controller: Controller }) {
                   <p>
                     {!session
                       ? 'Analyze a request to start.'
-                      : !view
-                        ? 'AI assistance requires the review engine.'
-                        : session.sent
-                          ? 'AI assistance already requested.'
-                          : session.local.maskNotice}
+                      : !current
+                        ? 'Analyze the updated request first.'
+                        : location.protocol === 'file:'
+                          ? 'This offline file uses local review only.'
+                          : session.sent
+                            ? 'AI assistance already requested.'
+                            : session.local.maskNotice}
                   </p>
                 )}
                 <button className="subtle" onClick={reset}>
@@ -183,7 +191,7 @@ export function Workspace({ controller }: { controller: Controller }) {
           if (panel) setPanel(null)
         }}
       >
-        {(pending || notice || view?.mode === 'assisted') && (
+        {(pending || notice || (current && view?.mode === 'assisted')) && (
           <div className="banner" role="status">
             {pending ? (
               <>
@@ -214,23 +222,23 @@ export function Workspace({ controller }: { controller: Controller }) {
             update={(key, draft) => setDrafts((previous) => new Map(previous).set(key, draft))}
             act={(event) => {
               controller.act(event)
+              const after = controller.read()?.view
               if (
-                event.type === 'ANSWER' &&
-                controller
-                  .read()
-                  ?.view?.replies.some(
-                    (r) =>
-                      r.key === event.key &&
-                      r.text === event.text &&
-                      !view?.replies.some((old) => old.id === r.id),
-                  )
-              ) {
-                setDrafts((previous) => {
-                  const next = new Map(previous)
-                  next.delete(event.key)
-                  return next
-                })
-              }
+                !view ||
+                !after ||
+                event.type !== 'ANSWER' ||
+                after.replies.length === view.replies.length
+              )
+                return
+              setSelected(event.key)
+              setDrafts((previous) => {
+                const next = new Map(previous)
+                next.delete(event.key)
+                for (const row of view.items) {
+                  if (row.dependsOn.includes(event.key)) next.delete(row.finding.key)
+                }
+                return next
+              })
             }}
             back={() => navigate(1)}
             brief={() => navigate(3)}
@@ -252,7 +260,7 @@ export function Workspace({ controller }: { controller: Controller }) {
                 key={name}
                 className="link"
                 aria-current={page === index ? 'page' : undefined}
-                disabled={index > 0 && (!ready || (index === 3 && !view))}
+                disabled={index > 0 && !ready}
                 onClick={() => navigate(index)}
               >
                 <Icon name={icons[index]} />

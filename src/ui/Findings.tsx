@@ -10,10 +10,7 @@ import scope from './art/scope.webp'
 import ideas from './art/ideas.webp'
 
 export type Act = (event: Action) => void
-export const pendingReview =
-  'Local findings only. Approvals, saved replies and the final brief need the review engine.'
-export function queue({ local, view }: Session) {
-  if (!view) return local.local.filter((f) => f.status !== 'Confirmed')
+export function queue({ view }: Session) {
   const rows = new Map(view.items.map((r) => [r.finding.key, r.finding]))
   return view.questionKeys.flatMap((k) => rows.get(k) ?? [])
 }
@@ -54,10 +51,11 @@ export function Evidence({ session, finding }: { session: Session; finding: Deci
       {sourceIds.some((id) => id.startsWith('S')) && (
         <Original doc={session.local.doc} ids={sourceIds} />
       )}
-      {session.view?.replies
+      {session.view.replies
         .filter((r) => r.key === finding.key || sourceIds.includes(r.id))
         .map((r) => (
           <p className="verbatim" key={r.id}>
+            {!sourceIds.includes(r.id) && 'Earlier reply · '}
             {r.id}
             {r.replaces ? ' replaces ' + r.replaces : ''} · {r.text}
           </p>
@@ -207,11 +205,11 @@ export function Analysis({
   const [detail, setDetail] = useState<Decision | null>(null)
   const [editor, setEditor] = useState<{ row?: Row } | null>(null)
   const questions = queue(session)
-  const findings = view ? view.items.map((r) => r.finding) : local.local
+  const findings = view.items.map((r) => r.finding)
   const tasks = findings.filter((f) => f.role === 'task')
   const other = findings.filter((f) => f.role !== 'task' && f.role !== 'open')
   function point(f: Decision) {
-    const row = view?.items.find((r) => r.finding.key === f.key)
+    const row = view.items.find((r) => r.finding.key === f.key)
     return (
       <div className="finding" key={f.key}>
         {row && f.role === 'task' && (
@@ -246,15 +244,13 @@ export function Analysis({
       <h1>
         <img src={analysis} alt="Analysis" />
       </h1>
-      <p>
-        {view ? 'Review the client request, clarify the unknowns, and confirm scope.' : pendingReview}
-      </p>
+      <p>Review the client request, clarify the unknowns, and confirm scope.</p>
       <div className="columns">
         <article className="message paper">
           Client message
           <Original doc={local.doc} ids={detail?.sourceIds} />
           <div className="toolbar">
-            {view && <button onClick={() => setEditor({})}>+ Add finding</button>}
+            <button onClick={() => setEditor({})}>+ Add finding</button>
             {assist && <button onClick={assist}>Try AI assistance</button>}
           </div>
         </article>
@@ -277,28 +273,24 @@ export function Analysis({
               {all ? 'Show top three' : 'Show all ' + questions.length + ' questions'}
             </button>
           )}
-          {(questions.length > 0 || !!view?.replies.length) && (
+          {(questions.length > 0 || !!view.replies.length) && (
             <button className="primary" onClick={() => review()}>
               Review questions
               <Icon name="arrow" />
             </button>
           )}
-          {view && (
-            <button className="subtle" onClick={brief}>
-              Project brief
-              <Icon name="arrow" />
-            </button>
-          )}
+          <button className="subtle" onClick={brief}>
+            Project brief
+            <Icon name="arrow" />
+          </button>
         </div>
         <div className="scope">
           <h2>
             <img src={scope} alt="Scope" />
-            {view && (
-              <button onClick={() => setEditor({})}>
-                <Icon name="pencil" />
-                Add
-              </button>
-            )}
+            <button onClick={() => setEditor({})}>
+              <Icon name="pencil" />
+              Add
+            </button>
           </h2>
           <div className="choices">{tasks.length ? tasks.map(point) : 'No confirmed tasks yet.'}</div>
           {!!other.length && (
@@ -307,7 +299,7 @@ export function Analysis({
               <div className="choices">{other.map(point)}</div>
             </>
           )}
-          {!!view?.suggestions.length && (
+          {!!view.suggestions.length && (
             <>
               <h2>
                 <img src={ideas} alt="Optional ideas" />
@@ -329,21 +321,19 @@ export function Analysis({
           </p>
           <Evidence session={session} finding={detail} />
           <div className="toolbar">
-            {view && (
-              <button
-                onClick={() => {
-                  setEditor({ row: view.items.find((r) => r.finding.key === detail.key) })
-                  setDetail(null)
-                }}
-              >
-                Edit finding
-              </button>
-            )}
-            {view && <button onClick={() => review(detail.key)}>Record or replace reply</button>}
+            <button
+              onClick={() => {
+                setEditor({ row: view.items.find((r) => r.finding.key === detail.key) })
+                setDetail(null)
+              }}
+            >
+              Edit finding
+            </button>
+            <button onClick={() => review(detail.key)}>Record or replace reply</button>
           </div>
         </Dialog>
       )}
-      {view && editor && <Editor view={view} act={act} row={editor.row} close={() => setEditor(null)} />}
+      {editor && <Editor view={view} act={act} row={editor.row} close={() => setEditor(null)} />}
     </section>
   )
 }
