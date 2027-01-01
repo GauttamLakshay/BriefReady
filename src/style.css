@@ -1633,3 +1633,32 @@ pre,
     font-size: max(16px, 29rem);
   }
 }
+
+/* Insights use the existing Carbon palette and adapt to narrow screens. */
+.insights-panel {
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  background: #ffffff06;
+  padding: 14px 16px;
+  margin: 12px 0;
+  color: #f9f3e9;
+  font-size: max(14px, 26rem);
+  line-height: 1.45;
+  min-width: 0;
+}
+.insights-panel h2, .insights-panel h3 {font-size: max(16px, 32rem); margin: 0;}
+.insights-panel p {margin: 7px 0; font-size: inherit; line-height: inherit;}
+.insights-panel summary {cursor: pointer; padding: 5px 0; font-weight: 600;}
+.insights-panel progress {width: 100%; height: 10px; accent-color: #f5dfb7;}
+.score-heading {display:flex; justify-content:space-between; align-items:center; gap:12px;}
+.score-heading strong {font-size: max(22px, 42rem); color: var(--cream);}
+.insight-comparison {display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; margin-top:8px;}
+.insight-comparison > div, .insight-result {border:1px solid #ffffff24; border-radius:8px; padding:10px; margin:6px 0; min-width:0;}
+.insight-comparison pre {white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:8px 0; max-height:280px; overflow:auto;}
+.review-tools {display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:10px; align-items:start;}
+.insights-panel textarea {display:block; width:100%; min-height:100px; margin:8px 0; padding:8px; border:1px solid #ffffff45; border-radius:8px; background:#161616; color:inherit; font:inherit;}
+.insight-draft {display:block; width:100%; padding:8px 10px; text-align:left; border:1px solid #ffffff30; border-radius:8px; margin:6px 0; color:var(--cream); white-space:normal; font:inherit;}
+.insight-draft:hover {background:#ffffff10;}
+.insight-check {display:flex; gap:10px; align-items:flex-start; margin:10px 0; cursor:pointer;}
+.insight-check input {width:18px; height:18px; accent-color:#f5dfb7; flex:none;}
+@media (max-width: 700px) {.review-tools,.insight-comparison {grid-template-columns:1fr;} .review-tools {gap:0;} .insights-panel {margin:8px 0;}}

@@ -56,6 +56,11 @@ export function splitClauses(original: string): Clause[] {
   return clauses
 }
 const featureRules: Array<[string, RegExp, string]> = [
+  ['feature.student_records', /\b(?:(?:student|pupil)\s+(?:records?|data|information)|school\s+records?|records?\s+(?:of|for)\s+(?:all\s+)?(?:the\s+)?students?)\b/i, 'Manage student records'],
+  ['feature.attendance', /\b(?:track|record|manage|mark|view)\s+(?:student\s+)?attendance\b/i, 'Manage attendance'],
+  ['feature.grades', /\b(?:track|record|manage|enter|view)\s+(?:student\s+)?(?:grades|marks|results)\b/i, 'Manage grades'],
+  ['feature.export', /\b(?:export|download)\s+(?:the\s+)?(?:records?|reports?|data|CSV|spreadsheets?)\b/i, 'Export records or reports'],
+  ['feature.notifications', /\b(?:send|provide|enable|add|receive)\s+(?:email|SMS|push)?\s*(?:notifications?|alerts?)\b/i, 'Send notifications'],
   [
     'website',
     /\b(?:website|web site|landing page|microsite|web portal|site|(?:online )?(?:shop|store))\b/i,
@@ -116,6 +121,15 @@ const featureRules: Array<[string, RegExp, string]> = [
   ['feature.responsive', /\b(?:responsive|mobile[- ]friendly|mobile devices?)\b/i, 'Support mobile devices'],
 ]
 const questions: Record<string, string> = {
+  'feature.student_records': 'Which student record functions should the system include?',
+  'records.fields': 'Which information must each student record contain (e.g. contact details, attendance or grades)?',
+  'records.access': 'Who may view, create, edit or delete student records, and which records may each role access?',
+  'records.lifecycle': 'How should existing records be imported, backed up, retained and deleted?',
+  'records.privacy': 'What privacy, consent and security requirements apply to student information?',
+  'feature.attendance': 'How should attendance be recorded and corrected?',
+  'feature.grades': 'How should grades be entered and reviewed?',
+  'feature.export': 'Which reports and export formats are required?',
+  'feature.notifications': 'Which events should send notifications and to whom?',
   'payment.gateway': 'Should the site integrate online payments?',
   platform: 'Which platform is required for the site?',
   'feature.tracking': 'Is order tracking required for this release?',
@@ -298,6 +312,10 @@ export function extractLocal(doc: ReviewDocument): Suggestion[] {
         contentAction.test(s) &&
         !(/\bcreate\b/i.test(s) && /\b(?:menu page|menu website)\b/i.test(s))
       const client = contentOwner.test(s)
+      const recordTopic = /\b(?:students?|pupils?|records?)\b/i.test(s)
+      const permission = recordTopic && /\b(?:only|may|can|cannot|must not|can't)\b/i.test(s) &&
+        /\b(?:view|edit|delete|access|create|store)\b/i.test(s) &&
+        /\b(?:teachers?|parents?|admins?|staff|students?)\b/i.test(s)
       let matched = false
       for (const [key, re, label] of featureRules) {
         if (!re.test(s)) continue
@@ -311,6 +329,13 @@ export function extractLocal(doc: ReviewDocument): Suggestion[] {
         )
           continue
 
+        if (key === 'website' && /\bstore\s+(?:all\s+)?(?:the\s+)?(?:student|pupil|records?)\b/i.test(s) &&
+          !/\b(?:website|web site|landing page|microsite|web portal|site|shop|online store)\b/i.test(s)) continue
+        if (key === 'feature.student_records' && permission &&
+          !/\b(?:build|create|need|want|add|support|include)\b/i.test(s)) continue
+        if (key === 'feature.student_records' && role === 'task' &&
+          !/\b(?:store|manage|keep|maintain|collect|create|build|need|want|include|add|support|track|student records? system)\b/i.test(s) &&
+          !/^\s*(?:[-*•]\s*)?(?:student|pupil|school) records?[.!]?$/i.test(s)) continue
         if (key === 'pages' && (timeTarget.test(s) || supply) && !siteRequest.test(s)) continue
         if (supply && client && key === 'feature.menu') continue
         if (key === 'ordering' && /\bcheckout\b/i.test(s) && !/(?:order|cart)/i.test(s) && role !== 'task')
@@ -461,6 +486,32 @@ export function extractLocal(doc: ReviewDocument): Suggestion[] {
         add('acceptance', part, c.id, constraint, flags, blocked)
         matched = true
       }
+      if (recordTopic) {
+        if (permission) {
+          // Explicit affirmative/negative statements about the same role and action can conflict.
+          // Incomplete permissions remain open even when no conflict is detected.
+          const rule = s.match(/\b(teachers?|parents?|admins?|staff|students?)\s+(can(?:not| not|'t)?|may(?: not)?|must not)\s+(view|edit|delete|access|create|store)\b/i)
+          const conflict = !!rule && !blocked && differs(
+            'records.permission.' + rule[1].toLowerCase().replace(/s$/, '') + '.' + rule[3].toLowerCase(),
+            /not|n't/i.test(rule[2]) ? 'deny' : 'allow',
+            flags,
+          )
+          add('records.access', 'Record access and permissions', c.id, 'constraint', flags, true, conflict)
+          matched = true
+        }
+        if (/\b(?:record fields?|fields? (?:include|are)|store (?:the )?(?:name|date of birth|address|contact details))\b/i.test(s)) {
+          add('records.fields', 'Student record fields', c.id, 'constraint', flags, true)
+          matched = true
+        }
+        if (/\b(?:encrypt|consent|privacy|security)\b/i.test(s)) {
+          add('records.privacy', 'Student data privacy', c.id, 'constraint', flags, true)
+          matched = true
+        }
+        if (/\b(?:backup|retention|retain|import|delete after|deletion)\b/i.test(s)) {
+          add('records.lifecycle', 'Record storage and retention', c.id, 'constraint', flags, true)
+          matched = true
+        }
+      }
       const suffix = c.id.toLowerCase() + '.' + fragment
       if (
         /\b(?:only (?:ask|collect|store|use)|budget|privacy|gdpr|no more than|at most|up to)\b/i.test(s) &&
@@ -508,6 +559,12 @@ export function extractLocal(doc: ReviewDocument): Suggestion[] {
   if (active('website') || active('ordering') || active('feature.booking')) {
     missing('deadline', 'Launch date')
     missing('content.owner', 'Content responsibility')
+  }
+  if (active('feature.student_records')) {
+    missing('records.fields', 'Student record fields')
+    missing('records.access', 'Record access and permissions')
+    missing('records.privacy', 'Student data privacy')
+    missing('records.lifecycle', 'Record storage and retention')
   }
   if (active('ordering')) {
     missing('payment', 'Payment method')

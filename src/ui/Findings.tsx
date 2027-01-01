@@ -1,9 +1,11 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { Decision, Document as Source, Row, View } from '../contracts'
 import { decisionSchema } from '../contracts'
 import type { Action, Session } from './session'
 import { Dialog } from './Controls'
 import { Icon } from './Icon'
+import { clarity, initialClarity, questionInsight } from './insights'
+import { Copy } from './Controls'
 import analysis from './art/analysis.webp'
 import questionTitle from './art/questions.webp'
 import scope from './art/scope.webp'
@@ -202,6 +204,8 @@ export function Analysis({
 }) {
   const { local, view } = session
   const [all, setAll] = useState(false)
+  const before = useMemo(() => initialClarity(local.doc.original), [local.doc.original])
+  const now = clarity(view.items)
   const [detail, setDetail] = useState<Decision | null>(null)
   const [editor, setEditor] = useState<{ row?: Row } | null>(null)
   const questions = queue(session)
@@ -245,6 +249,19 @@ export function Analysis({
         <img src={analysis} alt="Analysis" />
       </h1>
       <p>Review the client request, clarify the unknowns, and confirm scope.</p>
+      <section className="insights-panel" aria-label="Project clarity">
+        <div className="score-heading"><h2>Project clarity</h2><strong aria-live="polite">{now.score}%</strong></div>
+        <progress aria-label="Project clarity score" value={now.score} max={100} />
+        <p>Initial {before.score}% · Current {now.score}% · {now.confirmed} confirmed · {now.unclear} unclear · {now.missing} missing</p>
+        <details><summary>How the score works</summary><p>Confirmed findings count as 1, unclear or unchecked findings as 0.5, missing as 0. The score divides the total by the number of current findings. New findings can change the denominator. This measures identified requirements, not approval, project quality, or readiness to launch.</p></details>
+        <details><summary>Before and after comparison</summary>
+          <div className="insight-comparison">
+            <div><h3>Original request</h3><pre>{local.doc.original}</pre></div>
+            <div><h3>Current project brief</h3><pre>{view.copy.brief || 'No confirmed commitments yet.'}</pre><Copy label="Copy current brief" text={view.copy.brief}/></div>
+          </div>
+          <p>Only approved tasks and checked constraints enter the brief. Open decisions remain marked as to be confirmed.</p>
+        </details>
+      </section>
       <div className="columns">
         <article className="message paper">
           Client message
@@ -261,7 +278,7 @@ export function Analysis({
           {(all ? questions : questions.slice(0, 3)).map((q) => (
             <button key={q.key} className="question" onClick={() => review(q.key)}>
               <span>
-                <b>{q.label}</b> · {q.status}
+                <b>{q.label}</b> · {q.status} · {questionInsight(q, view).priority}
               </span>
               {q.question}
               <Icon name="next" />

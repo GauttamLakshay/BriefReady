@@ -11,13 +11,13 @@ import initial from '../../docs/plan/examples/first-view.json'
 const origin = 'https://briefready.example'
 const schoolRequest = 'Create a school website. Store student records. Contact demo@example.org.'
 const question: Suggestion = {
-  key: 'feature.student_records',
-  label: 'Student record storage',
+  key: 'records.reporting',
+  label: 'Student reports',
   status: 'Unclear',
   role: 'open',
   sourceIds: ['S2'],
   flags: [],
-  question: 'Which student records need to be stored, and who should have access?',
+  question: 'Which reports should the school generate from student records?',
 }
 
 // Route the actual frontend fetch adapter into the actual Worker handler.

@@ -324,6 +324,7 @@ function priority(s: ReviewState, d: Decision) {
   return [
     d.flags.some((f) => f === "conflict") ? 0 : 1,
     -downstream.size,
+    d.key.startsWith("records.") ? 0 : 1,
     date ? Number(date.replaceAll("-", "")) : Infinity,
     start,
   ];

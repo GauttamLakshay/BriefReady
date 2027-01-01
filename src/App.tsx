@@ -7,6 +7,7 @@ import { createSession } from './ui/session'
 import * as reviewEngine from './review'
 import type { Controller } from './ui/session'
 import { Icon } from './ui/Icon'
+import { completionCriteria, withCompletion } from './ui/insights'
 import brand from './ui/art/brand.webp'
 
 const stages = ['Request', 'Analysis', 'Clarifications', 'Project brief']
@@ -24,11 +25,19 @@ export function Workspace({ controller }: { controller: Controller }) {
   const [panel, setPanel] = useState<'help' | 'settings' | 'consent' | null>(null)
   const [message, setMessage] = useState('')
   const [selected, setSelected] = useState('')
+  const [accepted, setAccepted] = useState(new Set<string>())
   const [drafts, setDrafts] = useState(new Map<string, Draft>())
   const toggle = useRef<HTMLButtonElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   const main = useRef<HTMLElement>(null)
   const view = session?.view
+  useEffect(() => {
+    const valid = new Set(view ? completionCriteria(view).map(c => c.id) : [])
+    setAccepted(previous => {
+      const next = new Set([...previous].filter(id => valid.has(id)))
+      return next.size === previous.size ? previous : next
+    })
+  }, [view])
   const pending = view?.mode === 'pending'
   const current = session?.local.doc.original === message
   const ready = !!session && current
@@ -46,6 +55,7 @@ export function Workspace({ controller }: { controller: Controller }) {
   }
   function clearControls() {
     setSelected('')
+    setAccepted(new Set())
     setDrafts(new Map())
   }
   function reset() {
@@ -218,6 +228,13 @@ export function Workspace({ controller }: { controller: Controller }) {
             session={session}
             selected={selected}
             select={setSelected}
+            accepted={accepted}
+            toggleCriterion={id => setAccepted(previous => {
+              const next = new Set(previous)
+              if (next.has(id)) next.delete(id)
+              else next.add(id)
+              return next
+            })}
             drafts={drafts}
             update={(key, draft) => setDrafts((previous) => new Map(previous).set(key, draft))}
             act={(event) => {
@@ -244,7 +261,7 @@ export function Workspace({ controller }: { controller: Controller }) {
             brief={() => navigate(3)}
           />
         )}
-        {page === 3 && view && <Brief view={view} edit={() => navigate(1)} questions={() => review()} />}
+        {page === 3 && view && <Brief view={withCompletion(view, accepted)} edit={() => navigate(1)} questions={() => review()} />}
       </main>
       {menu && (
         <>

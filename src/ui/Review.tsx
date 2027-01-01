@@ -5,10 +5,11 @@ import { Editor, Evidence, Original, queue } from './Findings'
 import type { Act } from './Findings'
 import { Dialog, Copy } from './Controls'
 import { Icon } from './Icon'
+import { questionInsight, scopeChanges, completionCriteria } from './insights'
 import clarifications from './art/clarifications.webp'
 
 type Answer = Extract<ReviewEvent, { type: 'ANSWER' }>
-export type Draft = Pick<Answer, 'text' | 'choice' | 'role'>
+export type Draft = Pick<Answer, 'text' | 'choice' | 'role'> & { template?: string }
 export const blank: Draft = { text: '', choice: null, role: 'constraint' }
 
 function Comparison() {
@@ -47,6 +48,36 @@ function Comparison() {
   )
 }
 
+function ScopeCheck({ view }: { view: View }) {
+  const [message, setMessage] = useState('')
+  const [submitted, setSubmitted] = useState<string | null>(null)
+  const result = submitted === null ? null : scopeChanges(view, submitted)
+  return <details className="insights-panel"><summary>Scope change check</summary>
+    <p>Paste a new client request to compare it against current findings and approved scope. This local check is advisory; it never modifies the brief.</p>
+    <label>New client message<textarea value={message} onChange={e => { setMessage(e.target.value); setSubmitted(null) }} /></label>
+    <button className="subtle" disabled={!message.trim()} onClick={() => setSubmitted(message)}>Check for scope changes</button>
+    {result && <div aria-live="polite">
+      {result.error ? <p role="alert">{result.error}</p> : result.changes.length ? result.changes.map((c, i) => <div className="insight-result" key={i}><strong>{c.state}: {c.label}</strong><p>{c.source}</p>{c.previous && <p>Existing: {c.previous} ({c.approved ? 'approved task' : 'not an approved task'})</p>}</div>) : <p>No explicit findings detected. Review the full message manually.</p>}
+      <p>The check cannot reliably detect paraphrases, omissions or every new requirement. Confirm changes with the client before revising scope.</p>
+    </div>}
+  </details>
+}
+
+function CompletionChecks({ view, accepted, toggle }: { view: View; accepted: Set<string>; toggle: (id: string) => void }) {
+  const criteria = completionCriteria(view)
+  return <details className="insights-panel"><summary>Definition of done</summary>
+    <p>Suggested acceptance checks for approved tasks. Select a check to add it to the project brief as an unverified reviewer-selected criterion; selection does not mean the work passed.</p>
+    {criteria.length ? criteria.map(c => <label className="insight-check" key={c.id}><input type="checkbox" checked={accepted.has(c.id)} onChange={() => toggle(c.id)} /><span><strong>{c.label}</strong><br />{c.text}</span></label>) : <p>Approve supported tasks in Analysis to generate checks.</p>}
+  </details>
+}
+
+function Conflicts({ view }: { view: View }) {
+  const conflicts = view.items.filter(r => r.finding.status === 'Unclear' && r.finding.flags.includes('conflict'))
+  return <details className="insights-panel" open={conflicts.length ? true : undefined}><summary>Contradiction check · {conflicts.length} detected</summary>
+    {conflicts.length ? conflicts.map(({ finding }) => <div key={finding.key} className="insight-result"><strong>{finding.label}</strong><p>{finding.question}</p><p>Evidence: {finding.sourceIds.join(', ')}. Inspect these references before choosing the controlling decision.</p></div>) : <p>No explicit contradictions detected by the current rules. This is not a guarantee that all requirements agree.</p>}
+  </details>
+}
+
 function QuestionEditor({ finding, act, close }: { finding: Decision; act: Act; close: () => void }) {
   const [text, edit] = useState(finding.question ?? '')
   return (
@@ -78,6 +109,8 @@ export function Clarifications({
   act,
   back,
   brief,
+  accepted,
+  toggleCriterion,
 }: {
   session: Session
   selected: string
@@ -87,6 +120,8 @@ export function Clarifications({
   act: Act
   back: () => void
   brief: () => void
+  accepted: Set<string>
+  toggleCriterion: (id: string) => void
 }) {
   const [dialog, show] = useState<'original' | 'edit' | 'review' | null>(null)
   const [error, setError] = useState('')
@@ -103,6 +138,7 @@ export function Clarifications({
   const topics = [...open, ...other]
   const current = topics.find((f) => f.key === selected) ?? topics[0]
   const close = () => show(null)
+  const tools = <div className="review-tools"><Conflicts view={view}/><ScopeCheck view={view}/><CompletionChecks view={view} accepted={accepted} toggle={toggleCriterion}/></div>
   function jump(key: string) {
     setError('')
     select(key)
@@ -120,6 +156,7 @@ export function Clarifications({
       <section className="clarify">
         {heading}
         <p>No active questions.</p>
+        {tools}
         <div className="toolbar">
           <button onClick={back}>Analysis</button>
           <button onClick={brief}>Project brief</button>
@@ -127,6 +164,7 @@ export function Clarifications({
       </section>
     )
   const { key, question, label } = current
+  const insight = questionInsight(current, view)
   const index = topics.indexOf(current)
   // A retired provider reply stays in history even when its question reopens.
   const previous = view.replies.find((r) => r.key === key && current.sourceIds.includes(r.id))
@@ -136,6 +174,10 @@ export function Clarifications({
   function save() {
     if (!draft.text.trim() || length > 1200) {
       setError('Enter the client’s reply in 1–1,200 characters.')
+      return
+    }
+    if (draft.template && (draft.template.match(/\[[^\]]+\]|…/g) ?? []).some(part => draft.text.includes(part))) {
+      setError('Replace all example placeholders with the actual client reply before confirming.')
       return
     }
     if (key === 'payment' && !draft.choice) {
@@ -162,6 +204,7 @@ export function Clarifications({
   return (
     <section className="clarify">
       {heading}
+      {tools}
       <div className="review">
         <div className="topics">
           {topics.map((f) => (
@@ -169,7 +212,7 @@ export function Clarifications({
               <span>{f.status === 'Confirmed' && key !== f.key && <Icon name="check" />}</span>
               {f.label}
               <small>
-                {key === f.key ? 'Selected' : f.status === 'Confirmed' ? 'Answered' : 'Open'}
+                {key === f.key ? 'Selected' : f.status === 'Confirmed' ? 'Answered' : questionInsight(f, view).priority}
               </small>
             </button>
           ))}
@@ -212,6 +255,17 @@ export function Clarifications({
               ))}
             </div>
           )}
+          {question && <div className="insights-panel answer-help">
+            <strong>{insight.priority} priority · Impact if unanswered</strong><p>{insight.impact}</p>
+            {!!insight.affected.length && <p>Related decisions: {insight.affected.join(', ')}</p>}
+            <details><summary>Smart answer suggestions</summary>
+              <p>Local example drafts, not actual client replies. Edit them to match the client’s answer before confirmation.</p>
+              {insight.drafts.map((text, i) => <button className="insight-draft" key={text} onClick={() => {
+                if (draft.text && !confirm('Replace the unsaved reply draft?')) return
+                update(key, { ...draft, text, template: text, role: 'constraint', choice: key === 'payment' ? (['pickup', 'online', 'both'] as const)[i] ?? null : null })
+              }}>{text}</button>)}
+            </details>
+          </div>}
           {view.showComparison && key === 'payment' && <Comparison />}
           <label htmlFor="reply">{previous ? 'Replace reply' : 'Client reply'}</label>
           <textarea

@@ -7,13 +7,13 @@ test('real UI enables consented assistance and displays a verified additional qu
   const calls: string[] = []
   const received: unknown[] = []
   const finding: Suggestion = {
-    key: 'feature.student_records',
-    label: 'Student record storage',
+    key: 'records.reporting',
+    label: 'Student reports',
     status: 'Unclear',
     role: 'open',
     sourceIds: ['S2'],
     flags: [],
-    question: 'Which student records need to be stored, and who should have access?',
+    question: 'Which reports should the school generate from student records?',
   }
   await page.route('**/api/review', async route => {
     const req = route.request()
@@ -46,6 +46,7 @@ test('real UI enables consented assistance and displays a verified additional qu
   await preview.getByRole('checkbox').check()
   await send.click()
   await expect(page.getByRole('status')).toContainText('Assisted review')
+  await page.getByRole('button', { name: /Show all .* questions/ }).click()
   await expect(page.locator('.questions')).toContainText(finding.question!)
   expect(received).toHaveLength(1)
   expect(JSON.stringify(received)).not.toContain('demo@example.org')
