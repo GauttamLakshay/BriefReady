@@ -36,10 +36,12 @@ Regenerate `worker/env.d.ts` with `npx wrangler types worker/env.d.ts` if the Wo
 ### Local evidence and remaining acceptance checks
 
 - The supplied ZIP with the earlier analysis files and this update installed 153 locked packages with Node 24.24.0 and npm 11.21.3. Type checking and the Vite production build passed. A targeted scan of the starter assets found no known fixture markers or common token patterns. Repeat the scan after integration.
-- F02, F03 and F04 have local coverage. The nine Vitest files passed all 144 tests including the shared contracts. Tests for the 24 public examples check the focused decision, role, source IDs and exact quotes. They do not measure overall accuracy. Review unusual wording, complex negation and ambiguous dates manually. The UI still needs to highlight the right occurrence.
+- F02, F03 and F04 have local coverage. The ten Vitest files passed all 153 tests including the shared contracts. Tests for the 24 public examples check the focused decision, role, source IDs and exact quotes. They do not measure overall accuracy. Review unusual wording, complex negation and ambiguous dates manually. The UI still needs to highlight the right occurrence.
 - F10 and F11 have local and mocked coverage, including the eight rejection examples, bad evidence, all documented HTTP failures, duplicate submissions in flight and cancellation. The validator can reject useful model suggestions when local rules cannot corroborate a commitment. The user must still check the meaning of each suggestion.
 - The Wrangler dry run packaged the Worker with AI, both rate limiters and static assets. Both Chromium starter checks passed at desktop and phone widths. The checks cover sample input, local operation and refresh. Test the complete review, redaction, approval and reset workflow after UI and reducer integration.
-- B02, F15 and Q05 remain open for the human release. The supplied ZIP is the local baseline. No remote clone of the final commit, live AI request, account verification, deployment or rollback was performed. There is no verified public URL or release version yet.
+- B02. The developer confirmed Workers Free was active, Wrangler authenticated and Workers AI was available. Check remaining Neurons before release.
+- F15. A local Wrangler session with the remote Gemma binding and local rate limiters returned 502 on the synthetic bakery example. A diagnostic identified an invalid suggestion status. After the prompt specified exact status and role values, one live diagnostic request returned HTTP 200 and passed the Worker’s schema and evidence checks. This verifies one response through the local Worker. Content accuracy, the integrated UI and the hosted URL still require separate review.
+- Q05. The supplied ZIP was the local baseline. Repeat checks on a clean clone of the approved integrated commit. Deployment, recording the public URL and version, and hosted smoke tests are pending.
 
 ## Release and recovery
 
