@@ -2,6 +2,8 @@
 
 Team cyberpunks · MeetAndHack final round
 
+WORKING LINK - https://brief-ready-one-phi.vercel.app/
+
 **Integrated release candidate.** Turn a website request into a project brief, checklist and open questions. The Carbon interface connects local extraction to the review engine. Inspect evidence, approve supported tasks and record or replace client replies. [Walk through a payment change](src/ui/README.md).
 
 ## Get started
@@ -61,3 +63,5 @@ Run the checks above with Node 24. The additional school-records tests use simul
 The submitted scope is one editable review per tab. Local review must work without AI. Only a human can approve a supported current task. New answers must preserve unrelated approvals. Never send real client data to a coding assistant or commit private records.
 
 ChatGPT assisted with prior planning, synthetic examples, this starter code, shared validation, tests and documentation. Record further AI assistance, human review, third-party dependencies and actual contributions in each pull request. Update this README with verified results, deployment details and outstanding limitations before submission.
+
+
