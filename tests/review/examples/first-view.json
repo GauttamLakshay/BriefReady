@@ -1,0 +1,139 @@
+{
+  "doc": {
+    "revision": 1,
+    "original": "I need a bakery website where people can order online. Can we launch soon?",
+    "clauses": [
+      {
+        "id": "S1",
+        "start": 0,
+        "end": 54,
+        "headingId": null
+      },
+      {
+        "id": "S2",
+        "start": 55,
+        "end": 74,
+        "headingId": null
+      }
+    ]
+  },
+  "mode": "local",
+  "notice": null,
+  "items": [
+    {
+      "finding": {
+        "key": "website",
+        "label": "Build the bakery website.",
+        "status": "Confirmed",
+        "role": "task",
+        "sourceIds": [
+          "S1"
+        ],
+        "flags": [],
+        "question": null
+      },
+      "approved": false,
+      "canApprove": true,
+      "dependsOn": [],
+      "needsCheck": false
+    },
+    {
+      "finding": {
+        "key": "ordering",
+        "label": "Accept orders online.",
+        "status": "Confirmed",
+        "role": "task",
+        "sourceIds": [
+          "S1"
+        ],
+        "flags": [],
+        "question": null
+      },
+      "approved": false,
+      "canApprove": true,
+      "dependsOn": [],
+      "needsCheck": false
+    },
+    {
+      "finding": {
+        "key": "deadline",
+        "label": "Launch date",
+        "status": "Unclear",
+        "role": "open",
+        "sourceIds": [
+          "S2"
+        ],
+        "flags": [
+          "vague"
+        ],
+        "question": "Which date should the site go live?"
+      },
+      "approved": false,
+      "canApprove": false,
+      "dependsOn": [],
+      "needsCheck": false
+    },
+    {
+      "finding": {
+        "key": "payment",
+        "label": "Payment method",
+        "status": "Missing",
+        "role": "open",
+        "sourceIds": [],
+        "flags": [],
+        "question": "Should customers pay online, at pickup or both?"
+      },
+      "approved": false,
+      "canApprove": false,
+      "dependsOn": [],
+      "needsCheck": false
+    },
+    {
+      "finding": {
+        "key": "fulfilment",
+        "label": "Fulfilment",
+        "status": "Missing",
+        "role": "open",
+        "sourceIds": [],
+        "flags": [],
+        "question": "Will you offer pickup, delivery or both?"
+      },
+      "approved": false,
+      "canApprove": false,
+      "dependsOn": [],
+      "needsCheck": false
+    },
+    {
+      "finding": {
+        "key": "content.owner",
+        "label": "Menu content",
+        "status": "Missing",
+        "role": "open",
+        "sourceIds": [],
+        "flags": [],
+        "question": "Who will supply the menu and photos?"
+      },
+      "approved": false,
+      "canApprove": false,
+      "dependsOn": [],
+      "needsCheck": false
+    }
+  ],
+  "questionKeys": [
+    "payment",
+    "deadline",
+    "fulfilment",
+    "content.owner"
+  ],
+  "checklistKeys": [],
+  "replies": [],
+  "suggestions": [
+    "An order confirmation email could help. Ask the client first."
+  ],
+  "showComparison": true,
+  "copy": {
+    "brief": "To be confirmed\nPayment method\nLaunch date\nFulfilment\nMenu content",
+    "checklist": "",
+    "questions": "Should customers pay online, at pickup or both?\nWhich date should the site go live?\nWill you offer pickup, delivery or both?\nWho will supply the menu and photos?"
+  }
+}
