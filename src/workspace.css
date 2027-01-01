@@ -1,0 +1,78 @@
+.workspace {
+  overflow-wrap: anywhere;
+}
+.workspace :is(section, aside, article) {
+  min-width: 0;
+}
+.workspace article {
+  background: white;
+  border: 1px solid #ded9ee;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 12px 0;
+}
+.workspace h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.workspace h3 {
+  font-weight: 650;
+  margin: 6px 0;
+}
+.workspace small {
+  color: #6041be;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.workspace button,
+.go {
+  cursor: pointer;
+  margin: 5px 5px 5px 0;
+  border-radius: 9px;
+  background: #eeeaf9;
+  color: #482993;
+  padding: 10px 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.workspace .primary,
+.workspace [aria-pressed="true"],
+.go {
+  background: #5637b3;
+  color: white;
+}
+.workspace button:disabled,
+.go:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.workspace blockquote,
+.workspace pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 14px;
+  background: #f7f6fb;
+  padding: 12px;
+  margin: 12px 0;
+  border-left: 3px solid #c8bbee;
+}
+.workspace summary {
+  cursor: pointer;
+  color: #5637b3;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.workspace :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #aaa1c1;
+  border-radius: 8px;
+  margin: 6px 0;
+}
+.workspace [role="status"]:not(:empty) {
+  padding: 10px;
+  background: #ede8fc;
+}
