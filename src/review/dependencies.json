@@ -1,0 +1,5 @@
+{
+  "payment.provider": "payment",
+  "payment.gateway": "payment",
+  "confirmation.email": "confirmation"
+}
