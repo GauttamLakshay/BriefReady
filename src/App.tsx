@@ -1,28 +1,279 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Consent, Request } from './ui/Controls'
+import { Analysis, queue } from './ui/Findings'
+import { Brief, Clarifications } from './ui/Review'
+import type { Draft } from './ui/Review'
+import { createSession, installed } from './ui/session'
+import type { Controller } from './ui/session'
+import { Icon } from './ui/Icon'
+import brand from './ui/art/brand.webp'
 
-const sample = 'I need a bakery website where people can order online. Can we launch soon?'
+const stages = ['Request', 'Analysis', 'Clarifications', 'Project brief']
+const icons = ['request', 'analysis', 'clarifications', 'brief'] as const
 
 export default function App() {
-  const [request, setRequest] = useState('')
-  return <main className="mx-auto max-w-3xl px-6 py-10">
-    <header className="flex items-center gap-2 border-b border-[#dbd6e7] pb-5 font-bold">
-      <span aria-hidden="true" className="text-2xl text-[#6041be]">✳</span> BriefReady
-      <span className="ml-auto text-xs font-medium">TEAM PREVIEW</span>
-    </header>
-    <h1 className="mt-14 text-3xl font-bold tracking-tight">What did the client ask for?</h1>
-    <p className="my-4 text-[#514d65]">This preview accepts text locally. Review and export are still in development.</p>
-    <div className="mt-8 flex items-center justify-between">
-      <label htmlFor="request" className="font-bold">Client request</label>
-      <button type="button" disabled={!!request.trim()} onClick={() => setRequest(sample)}
-        className="rounded px-2 py-3 text-sm font-semibold text-[#6041be] enabled:cursor-pointer disabled:text-gray-500">Use an example</button>
+  const [controller] = useState(() => createSession(installed))
+  return <Workspace controller={controller} />
+}
+
+export function Workspace({ controller }: { controller: Controller }) {
+  const session = useSyncExternalStore(controller.subscribe, controller.read)
+  const [page, setPage] = useState(0)
+  const [menu, setMenu] = useState(false)
+  const [panel, setPanel] = useState<'help' | 'settings' | 'consent' | null>(null)
+  const [message, setMessage] = useState('')
+  const [selected, setSelected] = useState('')
+  const [drafts, setDrafts] = useState(new Map<string, Draft>())
+  const toggle = useRef<HTMLButtonElement>(null)
+  const close = useRef<HTMLButtonElement>(null)
+  const main = useRef<HTMLElement>(null)
+  const view = session?.view
+  const pending = view?.mode === 'pending'
+  const current = session?.local.doc.original === message
+  const ready = !!session && current
+  const canAssist =
+    ready && view && session.local.masked && !session.sent && !!globalThis.crypto?.randomUUID
+  function navigate(index: number) {
+    setPanel(null)
+    setMenu(false)
+    setPage(index)
+    window.scrollTo(0, 0)
+  }
+  function clearControls() {
+    setSelected('')
+    setDrafts(new Map())
+  }
+  function reset() {
+    if (
+      (message || session) &&
+      !confirm('Starting a new review clears this draft. Copy anything you want to keep.')
+    )
+      return
+    controller.reset()
+    clearControls()
+    setMessage('')
+    navigate(0)
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus(),
+    )
+  }
+  function start() {
+    if (!message.trim()) return 'Paste the client’s message or try the example.'
+    if (Array.from(message).length > 6000) return 'Limit the request to 6,000 characters.'
+    if (
+      session &&
+      !current &&
+      !confirm('Replace the current review? This clears its decisions and replies.')
+    )
+      return
+    const error = controller.start(message)
+    if (error) return error
+    if (!current) clearControls()
+    navigate(1)
+  }
+  function review(key?: string) {
+    setSelected(key ?? (session ? queue(session)[0]?.key : '') ?? '')
+    navigate(2)
+  }
+  function dismiss() {
+    setMenu(false)
+    toggle.current?.focus()
+  }
+  useEffect(() => () => controller.cancel(), [controller])
+  useEffect(() => {
+    main.current?.focus({ preventScroll: true })
+  }, [page])
+  useEffect(() => {
+    if (menu) close.current?.focus()
+    function handle(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        if (menu) dismiss()
+        setPanel(null)
+      }
+    }
+    window.addEventListener('keydown', handle)
+    return () => window.removeEventListener('keydown', handle)
+  }, [menu])
+  const notice = session?.feedback || view?.notice
+  return (
+    <div
+      className={'app stage-' + page + (menu ? ' expanded' : '')}
+      onInputCapture={() => {
+        if (pending) controller.cancel()
+      }}
+    >
+      <header>
+        <button
+          ref={toggle}
+          aria-label="Project navigation"
+          aria-expanded={menu}
+          onClick={() => {
+            setMenu(!menu)
+            setPanel(null)
+          }}
+        >
+          <Icon name="menu" />
+        </button>
+        <i />
+        <button className="brand" onClick={() => navigate(0)}>
+          <img src={brand} alt="BriefReady" />
+        </button>
+        <button
+          className="help"
+          aria-label="How it works"
+          aria-expanded={panel === 'help'}
+          onClick={() => setPanel(panel === 'help' ? null : 'help')}
+        >
+          <Icon name="help" />
+          <span>How it works</span>
+        </button>
+        <i />
+        <button
+          aria-label="Settings"
+          aria-expanded={panel === 'settings'}
+          onClick={() => setPanel(panel === 'settings' ? null : 'settings')}
+        >
+          <Icon name="settings" />
+        </button>
+        {(panel === 'help' || panel === 'settings') && (
+          <aside className="popover">
+            <button aria-label="Close" onClick={() => setPanel(null)}>
+              <Icon name="close" />
+            </button>
+            {panel === 'help' ? (
+              <>
+                <strong>How it works</strong>
+                <p>
+                  Paste a website request and analyze it locally. Select a finding to see its source.
+                  Open a question to copy it.
+                </p>
+              </>
+            ) : (
+              <>
+                <strong>{view?.mode === 'assisted' ? 'Assisted review' : 'Local analysis'}</strong>
+                {canAssist ? (
+                  <button className="subtle" onClick={() => setPanel('consent')}>
+                    Try AI assistance
+                  </button>
+                ) : (
+                  <p>
+                    {!session
+                      ? 'Analyze a request to start.'
+                      : !view
+                        ? 'AI assistance requires the review engine.'
+                        : session.sent
+                          ? 'AI assistance already requested.'
+                          : session.local.maskNotice}
+                  </p>
+                )}
+                <button className="subtle" onClick={reset}>
+                  New review
+                </button>
+              </>
+            )}
+            <p>This draft clears on refresh. Copy it before leaving.</p>
+          </aside>
+        )}
+      </header>
+      <main
+        tabIndex={-1}
+        inert={menu}
+        ref={main}
+        onClick={() => {
+          if (panel) setPanel(null)
+        }}
+      >
+        {(pending || notice || view?.mode === 'assisted') && (
+          <div className="banner" role="status">
+            {pending ? (
+              <>
+                <span>Local review is ready. Checking for additional details…</span>
+                <button onClick={controller.cancel}>Cancel</button>
+              </>
+            ) : (
+              notice || 'Assisted review'
+            )}
+          </div>
+        )}
+        {page === 0 && <Request value={message} change={setMessage} analyze={start} />}
+        {page === 1 && session && (
+          <Analysis
+            session={session}
+            act={controller.act}
+            review={review}
+            brief={() => navigate(3)}
+            assist={canAssist ? () => setPanel('consent') : undefined}
+          />
+        )}
+        {page === 2 && session && (
+          <Clarifications
+            session={session}
+            selected={selected}
+            select={setSelected}
+            drafts={drafts}
+            update={(key, draft) => setDrafts((previous) => new Map(previous).set(key, draft))}
+            act={(event) => {
+              controller.act(event)
+              if (
+                event.type === 'ANSWER' &&
+                controller
+                  .read()
+                  ?.view?.replies.some(
+                    (r) =>
+                      r.key === event.key &&
+                      r.text === event.text &&
+                      !view?.replies.some((old) => old.id === r.id),
+                  )
+              ) {
+                setDrafts((previous) => {
+                  const next = new Map(previous)
+                  next.delete(event.key)
+                  return next
+                })
+              }
+            }}
+            back={() => navigate(1)}
+            brief={() => navigate(3)}
+          />
+        )}
+        {page === 3 && view && <Brief view={view} edit={() => navigate(1)} questions={() => review()} />}
+      </main>
+      {menu && (
+        <>
+          <div className="shade" onClick={dismiss} />
+          <nav className="drawer" aria-label="Project">
+            <button className="close" aria-label="Close menu" onClick={dismiss} ref={close}>
+              <Icon name="close" />
+            </button>
+            <h2>{session ? 'Project review' : 'New request'}</h2>
+            <p>CURRENT PROJECT</p>
+            {stages.map((name, index) => (
+              <button
+                key={name}
+                className="link"
+                aria-current={page === index ? 'page' : undefined}
+                disabled={index > 0 && (!ready || (index === 3 && !view))}
+                onClick={() => navigate(index)}
+              >
+                <Icon name={icons[index]} />
+                {name}
+              </button>
+            ))}
+            {session && (
+              <button className="subtle" onClick={reset}>
+                New review
+              </button>
+            )}
+            <div>
+              <Icon name="shield" />
+              This tab only
+            </div>
+          </nav>
+        </>
+      )}
+      {panel === 'consent' && session && (
+        <Consent local={session.local} controller={controller} close={() => setPanel(null)} />
+      )}
     </div>
-    <textarea id="request" rows={8} aria-describedby="privacy count" value={request}
-      onChange={e => setRequest(e.target.value)}
-      className="w-full rounded-xl border border-[#bcb7cd] bg-white p-4"
-      placeholder="Paste a project message or email here." />
-    <div className="mt-2 flex flex-wrap justify-between gap-3 text-sm">
-      <span id="privacy">Your draft clears on refresh.</span>
-      <span id="count" role="status">{Array.from(request).length} characters</span>
-    </div>
-  </main>
+  )
 }
